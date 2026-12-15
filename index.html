@@ -1,0 +1,3178 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리반 증권거래소</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&display=swap">
+<style>
+:root{--board:#0e1512;--row:#141d19;--row2:#1a2520;--line:#24312b;--amber:#ffb22e;--text:#e9efe9;--dim:#8a9a91;
+--up:#ff4d4f;--down:#3d8bff;--paper:#f4ecd8;--ink:#1d1a14;--stamp:#c9302c;--upbg:#ffd9d6;--downbg:#d9e6ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#060908;overflow:hidden}
+body{color:var(--text);font-family:Pretendard,"Pretendard Variable","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+.num{font-family:"Space Mono",ui-monospace,Consolas,monospace;font-weight:700;letter-spacing:.02em}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center;background:var(--board);
+background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:4px 4px;overflow:hidden}
+.btn{border-radius:8px;padding:10px 18px;font-weight:800;font-size:18px;border:2px solid var(--line);background:var(--row2);min-height:44px}
+.btn:hover{border-color:var(--dim)}
+.btn.main{background:var(--amber);color:#1b1300;border-color:var(--amber)}
+.btn.main:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.4;cursor:default}
+/* header */
+header{display:flex;align-items:center;gap:14px;padding:16px 28px;border-bottom:2px solid var(--line);height:76px}
+.logo{font-weight:800;font-size:26px;letter-spacing:-.02em;white-space:nowrap}.logo b{color:var(--amber)}
+.chip{border:1.5px solid var(--line);border-radius:6px;padding:6px 12px;font-weight:600;font-size:17px;color:var(--dim);white-space:nowrap}
+.chip.on{border-color:var(--amber);color:var(--amber)}
+.hright{margin-left:auto;display:flex;align-items:center;gap:10px}
+.timer{display:flex;align-items:baseline;gap:10px;font-size:17px;color:var(--dim);font-weight:600}
+.timer .num{font-size:40px;color:var(--amber);text-shadow:0 0 14px rgba(255,178,46,.45)}
+.timer.over .num{color:var(--up);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.mini{font-size:15px;padding:6px 12px;min-height:38px;font-weight:600}
+.tape{background:#0a0f0d;border-bottom:2px solid var(--line);white-space:nowrap;overflow:hidden;height:38px;font-size:16px;color:var(--dim);display:flex;align-items:center}
+.tape .in{display:inline-block;animation:roll 40s linear infinite;padding-left:20px}
+.tape span{margin:0 22px}.u{color:var(--up)}.d{color:var(--down)}.z{color:var(--dim)}
+@keyframes roll{to{transform:translateX(-50%)}}
+main{display:grid;grid-template-columns:1fr 400px;gap:22px;padding:14px 28px 0;height:540px}
+.list{display:flex;flex-direction:column;gap:8px}
+.st{display:grid;grid-template-columns:54px 1fr 170px 150px 140px;align-items:center;gap:14px;background:var(--row);border:1.5px solid var(--line);border-radius:10px;padding:8px 16px;height:66px;transition:background .4s}
+.st.hot{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}
+.st.flashu{background:#3a1416}.st.flashd{background:#122440}
+.ic{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-size:25px;background:#1d2a24}
+.nm{font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm small{display:block;font-size:14px;font-weight:400;color:var(--dim);margin-top:2px}
+.pr{font-size:30px;text-align:right}
+.ch{font-size:20px;text-align:right}
+svg{display:block}
+/* news */
+.news{background:var(--paper);color:var(--ink);border-radius:4px;padding:18px 22px 16px;position:relative;transform:rotate(-1.2deg);
+box-shadow:0 10px 30px rgba(0,0,0,.5);background-image:repeating-linear-gradient(transparent 0 31px,rgba(0,0,0,.05) 31px 32px)}
+.news.enter{animation:drop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes drop{from{transform:translateY(-40px) rotate(-6deg);opacity:0}}
+.kick{display:inline-block;background:var(--stamp);color:#fff;font-weight:800;font-size:15px;padding:3px 10px;border-radius:3px;letter-spacing:.1em}
+.news h2{font-size:27px;line-height:1.28;font-weight:800;margin:10px 0 6px;letter-spacing:-.03em;word-break:keep-all}
+.news p{font-size:16px;line-height:1.5;color:#4a4436;word-break:keep-all}
+.stamp{position:absolute;right:14px;top:12px;border:3px solid var(--stamp);color:var(--stamp);font-weight:800;font-size:14px;padding:2px 8px;transform:rotate(8deg);border-radius:4px}
+.dice{margin-top:12px;border-top:2px dashed #b8ab8c;padding-top:12px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.die{border:2px solid #8f8670;border-radius:8px;height:44px;display:grid;place-items:center;font-family:"Space Mono",monospace;font-size:19px;font-weight:700;background:#ece3cc;color:#6f6857}
+.die.c1{background:var(--upbg);border-color:var(--up);color:#a3161a}.die.c2{background:var(--downbg);border-color:var(--down);color:#14408f}.die.c0{background:#ece3cc;border-color:#8f8670;color:#4a4436}
+.die.hit{outline:4px solid var(--ink);outline-offset:2px;transform:scale(1.1)}
+.die.dim{opacity:.35}
+.outs{margin-top:8px;font-size:15px;font-weight:800;display:flex;flex-wrap:wrap;gap:4px 12px}
+.outs .o1{color:#a3161a}.outs .o2{color:#14408f}.outs .o0{color:#4a4436}
+.q{margin-top:10px;font-weight:600;font-size:16px;background:#fff7df;border-left:5px solid var(--amber);padding:8px 10px;word-break:keep-all}
+.q .ans{display:block;margin-top:4px;font-family:"Space Mono",monospace;font-size:15px;color:#6b4b00}
+.ctrl{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.ctrl .btn{font-size:21px;padding:14px}
+.ctrl .row{display:flex;gap:10px}.ctrl .row .btn{flex:1;font-size:17px;padding:10px}
+.bigdie{position:absolute;inset:0;background:rgba(5,8,7,.72);display:grid;place-items:center;z-index:40}
+.bigdie .cube{width:200px;height:200px;border-radius:32px;background:var(--paper);color:var(--ink);display:grid;place-items:center;font-family:"Space Mono",monospace;font-size:120px;font-weight:700;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.bigdie .cube.spin{animation:shake .12s infinite}
+@keyframes shake{0%{transform:rotate(-8deg)}50%{transform:rotate(8deg) translateY(-6px)}}
+.bigdie .res{margin-top:22px;text-align:center;font-size:34px;font-weight:800}
+/* footer */
+footer{position:absolute;left:0;right:0;bottom:0;padding:10px 28px 14px;border-top:2px solid var(--line);background:#0a0f0d}
+footer h3{font-size:15px;color:var(--dim);font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between}
+.teams{display:grid;gap:10px}
+.tm{background:var(--row);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:56px}
+.tm.can:hover{border-color:var(--amber);background:var(--row2)}
+.tm .r{font-family:"Space Mono",monospace;color:var(--amber);font-size:20px;margin-right:8px}
+.tm .n{font-weight:800;font-size:18px;white-space:nowrap}.tm .v{text-align:right;font-size:15px}.tm .v small{display:block;font-size:14px}
+.tm.first{border-color:var(--amber)}
+/* modal */
+.modal{position:absolute;inset:0;background:rgba(5,8,7,.78);display:grid;place-items:center;z-index:30}
+.sheet{background:var(--board);border:2px solid var(--line);border-radius:14px;padding:22px 26px;width:960px;max-height:740px;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.sheet h2{font-size:26px;font-weight:800;display:flex;align-items:center;gap:14px}
+.sheet h2 .x{margin-left:auto}
+.cash{font-size:18px;color:var(--dim);font-weight:600}.cash .num{color:var(--amber);font-size:22px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.pk{border:2px solid var(--line);border-radius:10px;background:var(--row);padding:10px 12px;text-align:left;display:grid;grid-template-columns:40px 1fr auto;gap:4px 10px;align-items:center}
+.pk .ic{width:40px;height:40px;font-size:21px;grid-row:span 2}
+.pk b{font-size:18px}.pk .num{font-size:18px;text-align:right}
+.pk small{color:var(--dim);font-size:14px}.pk .hv{text-align:right;color:var(--amber);font-size:14px;font-weight:600}
+.pk.on{border-color:var(--amber);background:#2a2412}
+.qty{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qty input{width:110px;text-align:center;font-family:"Space Mono",monospace;font-size:28px;background:#0a0f0d;border:2px solid var(--line);border-radius:8px;padding:4px}
+.qty .btn{min-width:58px;padding:8px}
+.sum{margin:14px 0;font-size:18px;color:var(--dim);min-height:27px}.sum b{color:var(--text)}
+.acts{display:flex;gap:12px}
+.acts .buy{background:var(--up);border-color:var(--up);color:#fff;flex:1;font-size:22px}
+.acts .sell{background:var(--down);border-color:var(--down);color:#fff;flex:1;font-size:22px}
+.msg{margin-top:10px;font-size:16px;min-height:24px;font-weight:600}.msg.err{color:var(--up)}.msg.ok{color:#6ee7a0}
+.tlog{margin-top:14px;border-top:1.5px solid var(--line);padding-top:10px;font-size:15px;color:var(--dim)}
+.tlog div{padding:3px 0}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:17px}
+th,td{border-bottom:1.5px solid var(--line);padding:9px 8px;text-align:right;white-space:nowrap}
+th{color:var(--dim);font-weight:600;font-size:15px}th:first-child,td:first-child{text-align:left}
+td.num{font-size:16px}
+/* setup */
+.setup{padding:26px 40px;display:grid;grid-template-columns:1fr 1fr;gap:26px;height:724px;overflow:auto}
+.card{background:var(--row);border:1.5px solid var(--line);border-radius:12px;padding:18px 20px}
+.card h3{font-size:18px;color:var(--amber);margin-bottom:12px}
+.f{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:17px}
+.f>span{width:110px;color:var(--dim);font-weight:600;flex:none}
+.f input{background:#0a0f0d;border:2px solid var(--line);border-radius:8px;padding:8px 10px;font-size:17px;width:100%}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{min-width:44px;min-height:40px;border-radius:8px;border:2px solid var(--line);font-weight:800;font-size:17px;background:#0a0f0d}
+.seg button.on{background:var(--amber);border-color:var(--amber);color:#1b1300}
+.tnames{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tnames input,.cos input{background:#0a0f0d;border:2px solid var(--line);border-radius:8px;padding:7px 10px;font-size:16px;width:100%}
+.cos{display:grid;grid-template-columns:56px 1fr 1fr;gap:8px;align-items:center}
+.cos input.e{text-align:center;font-size:20px;padding:4px}
+.help{font-size:15px;color:var(--dim);line-height:1.6;word-break:keep-all}
+/* end */
+.endv{padding:30px 60px;height:724px}
+.endv h1{font-size:44px;font-weight:800;letter-spacing:-.03em}.endv h1 b{color:var(--amber)}
+.pod{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.pod .tm{min-height:64px;padding:12px 20px}.pod .n{font-size:24px}.pod .r{font-size:28px;width:44px}.pod .v{font-size:22px}.pod .v small{font-size:17px}
+.pod .tm.first{background:#2a2412}
+.toast{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:var(--amber);color:#1b1300;font-weight:800;padding:10px 20px;border-radius:8px;z-index:50;font-size:18px}
+.rumbar{margin-top:10px;display:flex;align-items:center;gap:10px;background:#1c1a10;border:1.5px dashed #5a4a1c;border-radius:10px;padding:8px 10px;height:84px}
+.rlist{flex:1;font-size:17px;line-height:1.45;overflow:hidden;color:#f3e2b5}.rlist b{color:var(--amber)}.rlist .empty{color:var(--dim)}
+.rumbar .btn{font-size:16px;padding:8px 12px;white-space:nowrap}
+.btn.key{border-color:var(--amber);color:var(--amber)}
+.tape .rumt{color:#ffd57a}
+.hotchip{border-color:var(--up)!important;color:#fff!important;background:#5a1517}
+.kb{font-size:14px;margin-left:4px}
+.mv{font-family:"Space Mono",monospace;font-size:14px;margin-left:6px}
+.sh{font-size:17px;color:var(--dim);margin:16px 0 8px;font-weight:600}
+.seg.big button{padding:8px 16px;font-size:18px}
+.lv{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lv button{border:2px solid var(--line);border-radius:12px;background:var(--row);padding:14px 16px;text-align:left}
+.lv button b{display:block;font-size:20px;margin-bottom:6px}.lv button span{color:var(--dim);font-size:16px;line-height:1.5}
+.lv button.on{border-color:var(--amber);background:#2a2412}
+.rin{width:100%;background:#0a0f0d;border:2px solid var(--line);border-radius:8px;padding:12px;font-size:22px}
+.notesheet{width:760px;text-align:center}.notesheet h2{justify-content:center}
+.hold{position:relative;height:200px;border-radius:14px;background:var(--paper);color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
+.hold .cover,.hold .secret{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;padding:20px}
+.hold .cover{font-size:30px;background:repeating-linear-gradient(45deg,#2b2a24 0 14px,#24231e 14px 28px);color:var(--amber);border-radius:14px}
+.hold .secret{font-size:36px;visibility:hidden;word-break:keep-all}
+.hold.show .cover{display:none}.hold.show .secret{visibility:visible}
+.evcard{background:var(--paper);color:var(--ink);border-radius:16px;padding:30px 50px;text-align:center;width:640px;border:6px solid var(--stamp);animation:drop .5s cubic-bezier(.2,1.4,.4,1)}
+.evk{display:inline-block;background:var(--stamp);color:#fff;font-weight:800;padding:4px 14px;border-radius:4px;letter-spacing:.1em;font-size:18px}
+.evi{font-size:80px;margin:10px 0}.evcard h2{font-size:40px;font-weight:800;letter-spacing:-.03em}.evcard p{font-size:21px;margin-top:10px;color:#4a4436;word-break:keep-all}
+
+/* 패드 연결 표시 */
+.pdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3a4640;margin-right:6px;flex:none}
+.pdot.on{background:#3ee07f;box-shadow:0 0 8px #3ee07f}
+.netst{font-size:15px;color:var(--dim);font-weight:600;white-space:nowrap}
+.qrsheet{width:900px}
+.qrwrap{display:grid;grid-template-columns:380px 1fr;gap:30px;align-items:center;margin-top:16px}
+.qrbox{background:#fff;border-radius:12px;padding:10px}.qrbox svg{width:100%;height:auto;display:block}
+.codebig{font-size:72px;color:var(--amber);letter-spacing:.12em;margin-top:16px;line-height:1}
+.plist{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:18px;font-size:18px;font-weight:600}
+.plist div{display:flex;align-items:center}
+.linkline{margin-top:14px;font-size:13px;color:var(--dim);word-break:break-all}
+/* 설정 추가 */
+.memline{font-size:13px;color:var(--dim);margin:3px 2px 0}
+.dpre{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dpre div{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--dim)}
+.dpre select{flex:1;background:#0a0f0d;border:2px solid var(--line);border-radius:8px;padding:6px;font-size:16px;color:var(--text)}
+.rta{width:100%;height:250px;background:#0a0f0d;border:2px solid var(--line);border-radius:8px;padding:10px;font-size:16px;color:var(--text);font-family:inherit;resize:vertical}
+.rprev{max-height:420px;overflow:auto;border:1.5px solid var(--line);border-radius:8px;padding:0 10px}
+.rprev table{margin-top:0}.rprev td,.rprev th{padding:6px 8px;font-size:15px}
+/* 모둠 편성 */
+.form{display:grid;grid-template-columns:380px 1fr;gap:20px;padding:18px 28px;height:724px}
+.fleft{background:var(--row);border:1.5px solid var(--line);border-radius:12px;padding:16px;overflow:auto}
+.fleft h3{font-size:19px;margin-bottom:12px;line-height:1.4}.fleft h3 b{color:var(--amber)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip2{border:2px solid var(--line);background:#0a0f0d;border-radius:20px;padding:6px 12px;font-size:17px;font-weight:700;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.chip2 small{font-family:"Space Mono",monospace;color:var(--amber);font-size:13px}
+.chip2:hover{border-color:var(--dim)}.chip2.sel{border-color:var(--amber);background:#2a2412}
+.chip2.rep{border-color:var(--amber)}
+.fteams{display:grid;gap:12px;align-content:start;overflow:auto}
+.fteam{background:var(--row);border:1.5px solid var(--line);border-radius:12px;padding:12px;min-height:150px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.fteam h4{width:100%;font-size:19px;display:flex;justify-content:space-between}.fteam h4 span{color:var(--dim);font-size:15px;font-weight:600}
+.fteam.turn{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber) inset}
+.fteam.can{cursor:pointer}.fteam.can:hover{border-color:var(--amber)}
+.repl{width:100%}
+/* ===== 패드 화면 ===== */
+body.padmode{overflow:auto;background:var(--board);background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:4px 4px}
+html:has(body.padmode){overflow:auto}
+#pad{max-width:760px;margin:0 auto;min-height:100vh}
+.phead{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 16px;background:#0a0f0d;border-bottom:2px solid var(--line);height:auto}
+.pteam{font-size:22px;font-weight:800}.psub{font-size:14px;color:var(--dim)}
+.pphase{margin-left:auto;font-size:15px;font-weight:700;color:var(--dim);border:1.5px solid var(--line);border-radius:6px;padding:5px 9px;text-align:center}
+.pphase.on{color:var(--amber);border-color:var(--amber)}
+.ptimer{font-size:28px;color:var(--amber);min-width:0}.ptimer.over{color:var(--up)}
+.pnet{width:10px;height:10px;border-radius:50%;background:#3ee07f;flex:none}.pnet.bad{background:var(--up)}
+.pwrap{padding:14px;display:flex;flex-direction:column;gap:12px}
+.plogo{font-size:24px;font-weight:800;text-align:center;margin-top:30px}.plogo b{color:var(--amber)}
+.ph{text-align:center;font-size:20px;color:var(--dim);margin:14px 0}
+.pteams{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pteams .btn{font-size:24px;padding:22px}
+.pcard{background:var(--row);border:1.5px solid var(--line);border-radius:12px;padding:14px}
+.pcard.big{font-size:20px;text-align:center;padding:30px 14px;line-height:1.6}
+.pcard h3{font-size:18px;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pcard .lock{font-size:14px;color:var(--dim);font-weight:600}
+.tip{font-size:14px;color:var(--dim)}
+.wallet{display:grid;grid-template-columns:1.2fr 1.2fr .8fr;gap:8px;text-align:center}
+.wallet small{display:block;color:var(--dim);font-size:14px;font-weight:600}.wallet b{font-size:24px;color:var(--amber)}.wallet b span{font-size:15px;color:var(--dim)}
+.plist2{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.prow{display:grid;grid-template-columns:40px 1fr auto 56px;align-items:center;gap:10px;background:#0a0f0d;border:2px solid var(--line);border-radius:10px;padding:8px 12px;text-align:left;min-height:54px}
+.prow .ic{width:36px;height:36px;font-size:20px}.prow .pn{font-size:18px;font-weight:800}.prow .pp{font-size:19px}.prow .ph2{text-align:right;color:var(--amber);font-weight:700}
+.prow.on{border-color:var(--amber);background:#2a2412}
+.order{margin-top:12px;border-top:1.5px dashed var(--line);padding-top:12px}
+.oq{display:flex;gap:6px;align-items:center;justify-content:center}.oq .btn{min-width:54px;padding:8px}
+.oq input{width:100px;text-align:center;font-size:26px;background:#0a0f0d;border:2px solid var(--line);border-radius:8px;padding:4px;color:var(--text)}
+.oq2{display:flex;gap:8px;margin-top:8px}.oq2 .btn{flex:1;font-size:15px}
+.osum{margin:10px 0;text-align:center;font-size:17px;color:var(--dim)}.osum b{color:var(--text)}
+.oacts{display:flex;gap:10px}.oacts .btn{flex:1;font-size:24px;padding:14px;color:#fff}
+.oacts .buy{background:var(--up);border-color:var(--up)}.oacts .sell{background:var(--down);border-color:var(--down)}
+.pres{margin-top:10px;font-size:15px;display:flex;flex-direction:column;gap:4px}
+.pres .ok{color:#6ee7a0}.pres .err{color:var(--up)}.pres .wait{color:var(--amber)}
+.notes.flash{animation:nflash 1s 3}
+@keyframes nflash{50%{border-color:var(--amber);background:#2a2412}}
+.pnote{display:block;width:100%;text-align:left;background:var(--paper);color:var(--ink);border-radius:10px;padding:12px 14px;margin-top:8px;user-select:none;-webkit-user-select:none;touch-action:none;min-height:70px}
+.pnote .tag{font-size:13px;color:#6f6857;font-weight:700;display:block}
+.pnote b{font-size:21px;display:block;margin-top:4px}
+.pnote .sec{display:none}.pnote.show .sec{display:block}.pnote.show .hid{display:none}
+.pnote .hid{color:#8f8670}
+.pnote.now{outline:3px solid var(--amber)}
+.prum{display:flex;gap:8px;margin-top:8px}.prum input{flex:1;min-width:0;background:#0a0f0d;border:2px solid var(--line);border-radius:8px;padding:10px;font-size:17px;color:var(--text)}
+.prow .pn{word-break:keep-all;line-height:1.2}
+@media (max-width:420px){.prow .pn{font-size:16px}.prow .pp{font-size:17px}.prow{grid-template-columns:36px 1fr auto 44px;gap:8px}}
+.notes .tip{margin-top:8px}
+.ub{margin-left:8px;padding:2px 8px;min-height:28px;font-size:13px}
+#print{display:none}
+@media print{
+ @page{size:A4;margin:10mm}
+ body.printing{background:#fff!important;overflow:visible!important}
+ html:has(body.printing){overflow:visible!important}
+ body.printing #stage{display:none!important}
+ body.printing #print{display:block;color:#000;font-family:Pretendard,"Malgun Gothic",sans-serif}
+ .pp2{page-break-after:always;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:66mm;gap:0}
+ .pp2:last-child{page-break-after:auto}
+ .pc{border:1px dashed #888;padding:8mm 7mm;display:flex;flex-direction:column}
+ .pct{font-size:11pt;color:#555}.pct b{color:#000}
+ .pcx{flex:1;display:flex;align-items:center;font-size:20pt;font-weight:800;word-break:keep-all;line-height:1.3}
+ .pcf{font-size:9pt;color:#999;text-align:right}
+ .sheetp{display:block}.sheetp h1{font-size:16pt;margin-bottom:4mm}.sheetp p{font-size:10pt;margin:2mm 0}
+ .sheetp table{width:100%;border-collapse:collapse;font-size:9.5pt;margin-top:3mm}
+ .sheetp th,.sheetp td{border:1px solid #999;padding:2mm;text-align:left;white-space:normal;color:#000}
+ .sheetp td.big{font-size:16pt;font-weight:800;text-align:center}
+}
+</style>
+<script src="config.js"></script>
+</head><body>
+<div id="stage"></div>
+<script>
+"use strict";
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+
+
+const KEY="classStock.v1";
+const DEF_STOCKS=[
+ {id:"food",ic:"🚀",name:"급식로켓",sub:"급식·간식",p:10000},
+ {id:"snack",ic:"⚡",name:"매점에너지",sub:"매점·음료",p:10000},
+ {id:"sports",ic:"🏆",name:"체육대회스포츠",sub:"행사·운동",p:10000},
+ {id:"study",ic:"💡",name:"야자조명",sub:"자습·전기",p:10000},
+ {id:"trip",ic:"✈️",name:"수학여행항공",sub:"여행",p:10000},
+ {id:"fest",ic:"🎤",name:"축제엔터",sub:"축제·공연",p:10000}];
+// 뉴스 카드: o=[[주사위 눈들, 수익률%, 설명]]
+const CARDS=[
+ {t:"food",h:"\"다음 주 급식에 마라탕 나온다\"\n소문에 {s} 들썩",b:"영양실 관계자는 \"아직 확정은 아니다\"라고 밝혔다.",o:[[[1,2,3,4],30,"확정"],[[5,6],-24,"소문이었다"]]},
+ {t:"snack",h:"매점 신메뉴 '불닭 핫도그'\n다음 주 출시",b:"맛 평가단 반응은 엇갈린다. 너무 맵다는 의견도 있다.",o:[[[1,2,3,4,5],12,"대박"],[[6],-30,"너무 매워 판매 중단"]]},
+ {t:"sports",h:"체육대회 날 비 예보,\n{s} 긴장",b:"기상청은 강수 확률을 '반반보다 낮다'고 발표했다.",o:[[[1,2],-30,"비 와서 연기"],[[3,4,5,6],15,"맑음"]]},
+ {t:"study",h:"기말고사 2주 전,\n야자 신청 급증",b:"자습실 불이 밤늦게까지 켜질 전망이다.",o:[[[1,2,3],20,"신청 폭주"],[[4,5,6],5,"평소보다 조금"]]},
+ {t:"trip",h:"\"올해 수학여행지\n바뀐다\" 소문",b:"해외설, 그대로설, 취소설이 동시에 돌고 있다.",o:[[[1],60,"해외 확정"],[[2,3,4],0,"그대로"],[[5,6],-30,"당일치기로 축소"]]},
+ {t:"fest",h:"축제에 유명 가수\n섭외설",b:"학생회는 \"말할 수 없다\"며 웃기만 했다.",o:[[[1,2],50,"섭외 성공"],[[3,4,5,6],-15,"헛소문"]]},
+ {t:"food",h:"급식실 공사,\n2주간 도시락 대체?",b:"공사 일정이 아직 정해지지 않았다.",o:[[[1,2,3,4,5],-20,"공사 확정"],[[6],10,"공사 연기"]]},
+ {t:"snack",h:"교장 선생님\n'건강 매점' 선언",b:"과자 대신 과일을 팔자는 의견이 나왔다.",o:[[[1,2,3,4],-15,"과자 줄어듦"],[[5,6],10,"과일이 인기"]]},
+ {t:"study",h:"학교 전기요금\n아끼기 캠페인",b:"자습실 조명을 줄일지 회의 중이다.",o:[[[1,2,3],-10,"조명 줄임"],[[4,5,6],10,"LED 교체 계약"]]},
+ {t:"sports",h:"우리 학교 축구부\n결승 진출",b:"결승 상대는 작년 우승팀이다.",o:[[[1,2,3],25,"우승"],[[4,5,6],-5,"준우승"]]},
+ {t:"trip",h:"항공권 가격\n폭등 뉴스",b:"여행사들은 \"곧 안정될 것\"이라고 말한다.",o:[[[1,2,3,4],-20,"계속 오름"],[[5,6],5,"안정됨"]]},
+ {t:"fest",h:"축제 예산\n두 배로 늘어나나",b:"학교운영위원회 회의 결과를 기다리는 중이다.",o:[[[1,2,3,4,5],10,"예산 늘어남"],[[6],-40,"축제 축소"]]},
+ {t:"snack",h:"매점 앞 줄이\n운동장까지",b:"점심시간마다 줄이 길어지고 있다.",o:[[[1,2,3],20,"매출 신기록"],[[4,5],0,"그대로"],[[6],-30,"줄 때문에 판매 제한"]]},
+ {t:"food",h:"급식 만족도 조사\n결과 발표 임박",b:"작년에는 '보통'이 가장 많았다.",o:[[[1],40,"역대 최고 점수"],[[2,3,4,5],5,"무난"],[[6],-40,"역대 최저 점수"]]},
+ {t:"sports",h:"새 체육관 개관\n늦어질 수도",b:"공사 업체는 \"최선을 다하고 있다\"고 했다.",o:[[[1,2,3,4],-10,"개관 연기"],[[5,6],20,"예정대로 개관"]]},
+ {t:"study",h:"\"야자 없애자\"\n건의 들어와",b:"학생회 설문이 다음 주 시작된다.",o:[[[1,2],-40,"폐지 결정"],[[3,4,5,6],5,"유지"]]},
+ {t:"trip",h:"\"수학여행 해외 확정\"\n단톡방 캡처 돌아",b:"캡처가 진짜인지 아무도 모른다.",o:[[[1],100,"진짜 해외"],[[2,3,4,5,6],-15,"합성이었다"]]},
+ {t:"fest",h:"축제 홍보 영상\n조회수 폭발 조짐",b:"올린 지 하루 만에 댓글이 쏟아지고 있다.",o:[[[1,2],60,"전국 화제"],[[3,4,5,6],-20,"반짝 인기"]]},
+ {t:"study",h:"야자 시간\n간식 지원 검토",b:"행정실이 예산을 따져 보고 있다.",o:[[[1,2,3],30,"간식 지원 확정"],[[4,5,6],-20,"예산 없음"]]}];
+// 돌발 이벤트
+const EVENTS=[
+ {ic:"🏖️",h:"방학식 날짜 발표!",b:"모든 회사 +10%",f:{all:10}},
+ {ic:"📚",h:"시험 기간 시작",b:"모든 회사 −10%",f:{all:-10}},
+ {ic:"🌪️",h:"시장 폭풍",b:"이번에 오른 회사는 +10% 더, 내린 회사는 −10% 더",f:{storm:10}},
+ {ic:"💰",h:"배당금 지급",b:"{s} 주식 1주마다 현재 가격의 10%를 현금으로 받아요",f:{div:10}},
+ {ic:"🧾",h:"현금 세금",b:"모든 모둠의 현금 5%를 세금으로 걷어요. 주식은 그대로",f:{tax:5}}];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const won=n=>Math.round(n).toLocaleString("ko-KR");
+const pct=(x,d=1)=>(x>0?"+":"")+x.toFixed(d)+"%";
+let S=null, ui={modal:null,team:0,stock:null,qty:1,msg:"",msgk:""}, tick=null;
+
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}}
+function save(){S.v=(S.v||0)+1;localStorage.setItem(KEY,JSON.stringify(S))}
+function fit(){if(!$("#stage"))return;const s=Math.min(innerWidth/1280,innerHeight/800);$("#stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);
+
+/* ---------- 설정 ---------- */
+let cfg=null;
+function newCfg(){let d=null;try{d=JSON.parse(localStorage.getItem("classStock.draft"))}catch(e){}if(d)return d;
+ const p=S&&S.cfg;if(p){const c=JSON.parse(JSON.stringify(p));delete c.plan;return c}return {noteMode:"paper",cls:"우리 반",n:6,teams:["1모둠","2모둠","3모둠","4모둠","5모둠","6모둠","7모둠","8모둠"],cash:100000,rounds:8,sec:120,ev:true,dbl:true,stocks:JSON.parse(JSON.stringify(DEF_STOCKS))}}
+function setup(){
+ if(!cfg)cfg=newCfg();saveDraft();
+ if(cfg.members&&cfg.members.length!==cfg.n){cfg.members=null;cfg.reps=null}
+ const going=S&&S.phase&&S.phase!=="end";cfg.dice=cfg.dice||{};
+ $("#stage").innerHTML=`<header><div class="logo">${esc(cfg.cls)} <b>증권거래소</b></div><span class="chip on">게임 준비</span>
+ <div class="hright">${going?`<button class="btn main" onclick="resume()">이어하기 (${S.round}라운드)</button>`:""}</div></header>
+ <div class="setup"><div>
+  <div class="card"><h3>기본</h3>
+   <div class="f"><span>반 이름</span><input value="${esc(cfg.cls)}" oninput="cfg.cls=this.value"></div>
+   <div class="f"><span>모둠 수</span><div class="seg">${[2,3,4,5,6,7,8].map(n=>`<button class="${cfg.n==n?"on":""}" onclick="cfg.n=${n};setup()">${n}</button>`).join("")}</div></div>
+   <div class="f"><span>라운드</span><div class="seg">${[4,6,8,10,12].map(n=>`<button class="${cfg.rounds==n?"on":""}" onclick="cfg.rounds=${n};setup()">${n}</button>`).join("")}</div></div>
+   <div class="f"><span>거래 시간</span><div class="seg">${[[60,"1분"],[90,"1분 30초"],[120,"2분"],[180,"3분"]].map(([n,l])=>`<button class="${cfg.sec==n?"on":""}" onclick="cfg.sec=${n};setup()">${l}</button>`).join("")}</div></div>
+   <div class="f"><span>돌발 이벤트</span><div class="seg"><button class="${cfg.ev!==false?"on":""}" onclick="cfg.ev=true;setup()">켜기</button><button class="${cfg.ev===false?"on":""}" onclick="cfg.ev=false;setup()">끄기</button></div></div>
+   <div class="f"><span>마지막 판</span><div class="seg"><button class="${cfg.dbl!==false?"on":""}" onclick="cfg.dbl=true;setup()">변동 2배</button><button class="${cfg.dbl===false?"on":""}" onclick="cfg.dbl=false;setup()">보통</button></div></div>
+   <div class="f"><span>시작 자금</span><input class="num" type="number" step="10000" min="10000" value="${cfg.cash}" oninput="cfg.cash=Math.max(10000,+this.value||0)" style="width:180px"> 원</div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3 style="display:flex;align-items:center">모둠 <button class="btn mini" style="margin-left:auto" onclick="openRoster()">👥 학생 명단으로 편성</button></h3>
+   <div class="tnames">${cfg.teams.slice(0,cfg.n).map((t,i)=>`<div><input value="${esc(t)}" oninput="cfg.teams[${i}]=this.value">${cfg.members?`<div class="memline">👑 ${esc(cfg.reps[i])} 외 ${cfg.members[i].length-1}명</div>`:""}</div>`).join("")}</div>
+   ${cfg.members?`<p class="help" style="margin-top:8px">${esc(cfg.rname||"")} 명단으로 편성됨 · <a href="#" onclick="cfg.members=null;setup();return false" style="color:var(--dim)">편성 지우기</a></p>`:`<p class="help" style="margin-top:8px">명단 없이 해도 돼요. 명단을 넣으면 상점 많은 학생이 대표가 되고, 나머지를 고르게 나누거나 대표가 뽑아요.</p>`}</div>
+ </div><div>
+  <div class="card"><h3>회사 (주식 6종, 시작 가격 10,000원)</h3><div class="cos">${cfg.stocks.map((s,i)=>`<input class="e" value="${esc(s.ic)}" maxlength="4" oninput="cfg.stocks[${i}].ic=this.value"><input value="${esc(s.name)}" oninput="cfg.stocks[${i}].name=this.value"><input value="${esc(s.sub)}" oninput="cfg.stocks[${i}].sub=this.value">`).join("")}</div></div>
+  <div class="card" style="margin-top:16px"><h3>🎲 주사위 미리 정하기 <span class="help" style="font-weight:400">(비워 두면 앱이 무작위로)</span></h3>
+   <div class="dpre">${Array.from({length:cfg.rounds},(_,i)=>i+1).map(r=>`<div><span>${r}R</span><select onchange="if(this.value)cfg.dice[${r}]=+this.value;else delete cfg.dice[${r}]"><option value="">무작위</option>${[1,2,3,4,5,6].map(f=>`<option ${cfg.dice[r]==f?"selected":""}>${f}</option>`).join("")}</select></div>`).join("")}</div></div>
+  <div class="card" style="margin-top:16px"><h3>🔑 정보 쪽지</h3>
+   <div class="f"><span>주는 방법</span><div class="seg"><button class="${cfg.noteMode!=="pad"?"on":""}" onclick="cfg.noteMode='paper';saveDraft();setup()">종이로 건네기</button><button class="${cfg.noteMode==="pad"?"on":""}" onclick="cfg.noteMode='pad';saveDraft();setup()">패드로 보내기</button></div></div>
+   ${cfg.noteMode!=="pad"?`<p class="help">인쇄하면 라운드별 뉴스 순서와 주사위가 지금 정해지고, 오려 쓰는 쪽지 카드와 선생님 정답표가 나와요.${planOk(cfg)?` <b style="color:#6ee7a0">✓ 인쇄용 순서 정해짐</b>`:cfg.plan?` <b style="color:var(--up)">라운드 수가 바뀌어 다시 인쇄해야 해요</b>`:""}</p>
+   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" onclick="printNotes(false)">🖨 쪽지 카드 인쇄</button>${cfg.plan?`<button class="btn ghost" onclick="if(confirm('순서를 새로 정하면 이미 인쇄한 쪽지와 맞지 않아요. 새로 정할까요?'))printNotes(true)">새 순서로 다시 인쇄</button>`:""}</div>`:`<p class="help">쪽지를 고른 모둠 패드에만 보내요.</p>`}</div>
+  <div class="card" style="margin-top:16px"><h3>📲 패드 연결</h3>
+   ${CONF.api?`<p class="help">연결 준비됨. 게임을 시작하면 QR이 떠요.</p>`:`<div class="f" style="margin-bottom:6px"><span>서버 주소</span><input placeholder="https://script.google.com/macros/s/…/exec" value="${esc(localStorage.getItem("classStock.api")||"")}" onchange="localStorage.setItem('classStock.api',this.value.trim());setup()"></div>
+   <p class="help">${apiUrl()?"연결 준비됨. 게임을 시작하면 QR이 떠요.":"비워 두면 패드 없이 선생님이 칠판에서 주문을 입력해요."}</p>`}</div>
+  <button class="btn main" style="width:100%;margin-top:16px;font-size:22px;padding:16px" onclick="start()">${going?"새 게임 시작 (진행 중인 게임은 지워짐)":"게임 시작"}</button>
+ </div></div>${ui.modal==="roster"?rosterHtml():""}`;
+}
+function start(){
+ if(S&&S.phase&&S.phase!=="end"&&!confirm("진행 중인 게임을 지우고 새로 시작할까요?"))return;
+ const st=cfg.stocks.map(s=>({...s,name:s.name.trim()||"회사"}));
+ const plan=planOk(cfg)?cfg.plan:null;const deck=plan?plan.deck.slice():shuffle(CARDS.map((_,i)=>i));if(plan)cfg.dice=Object.assign({},plan.dice);
+ S={cfg:JSON.parse(JSON.stringify(cfg)),stocks:st,round:1,phase:"news",
+  price:Object.fromEntries(st.map(s=>[s.id,s.p])),hist:Object.fromEntries(st.map(s=>[s.id,[s.p]])),chg:Object.fromEntries(st.map(s=>[s.id,0])),
+  teams:cfg.teams.slice(0,cfg.n).map((n,i)=>({name:n.trim()||`${i+1}모둠`,cash:cfg.cash,hold:{}})),
+  deck,card:deck[0],used:1,roll:null,ans:false,log:[],tEnd:0,die:d6(),notes:[],rumors:[],rankPrev:null,evDone:false,
+  evPlan:planEvents(cfg),res:{},srv:null,v:1};
+ S.die=(S.cfg.dice&&S.cfg.dice[1])||d6();
+ localStorage.removeItem("classStock.draft");cfg=null;ui.modal=null;save();board(true);
+ if(apiUrl())openServer().then(ok=>{if(ok){ui.modal="qr";board()}});
+}
+const d6=()=>1+Math.floor(Math.random()*6);
+function planEvents(c){const o={};if(c.ev===false)return o;const rs=[];for(let r=2;r<c.rounds;r++)rs.push(r);shuffle(rs);
+ const n=Math.max(1,Math.round(c.rounds/3));const ev=shuffle(EVENTS.map((_,i)=>i));rs.slice(0,n).forEach((r,i)=>o[r]=ev[i%ev.length]);return o}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function resume(){cfg=null;board(true)}
+
+/* ---------- 계산 ---------- */
+const stockOf=id=>S.stocks.find(s=>s.id===id);
+const total=t=>t.cash+Object.entries(t.hold).reduce((a,[id,q])=>a+q*S.price[id],0);
+const ranked=()=>S.teams.map((t,i)=>({t,i,v:total(t)})).sort((a,b)=>b.v-a.v);
+function card(){const c=CARDS[S.card];const idx=DEF_STOCKS.findIndex(s=>s.id===c.t);const st=S.stocks[idx];return {...c,st}}
+const mult=()=>S.cfg.dbl!==false&&S.round===S.cfg.rounds?2:1;
+function ev(c){return c.o.reduce((a,[f,p])=>a+f.length/6*p*mult(),0)}
+function evText(c){const e=ev(c),exact=Math.abs(e*10-Math.round(e*10))<1e-9;return c.o.map(([f,p])=>{p*=mult();return `${f.length}/6×${p<0?"("+p+")":p}`}).join(" + ")+` ${exact?"=":"≈"} ${pct(e)}`}
+
+/* ---------- 게임 화면 ---------- */
+function spark(a,k){const w=140,h=40;if(a.length<2)a=[a[0],a[0]];const mn=Math.min(...a),mx=Math.max(...a);
+ return `<svg width="${w}" height="${h}"><polyline fill="none" stroke="${k=="u"?"#ff4d4f":k=="d"?"#3d8bff":"#8a9a91"}" stroke-width="2.5" stroke-linejoin="round" points="${a.map((v,i)=>`${(i*w/(a.length-1)).toFixed(1)},${(h-4-(v-mn)/(mx-mn||1)*(h-8)).toFixed(1)}`).join(" ")}"/></svg>`}
+const kOf=c=>c>0?"u":c<0?"d":"z";
+const arrow=c=>c>0?"▲":c<0?"▼":"—";
+function board(enter){
+ const c=card(), ph=S.phase, R=ranked(), m=mult();
+ if(!S.die)S.die=d6();S.notes=S.notes||[];S.rumors=S.rumors||[];
+ const phName={news:"속보",trade:"● 거래 시간",roll:"결과 발표",end:"장 마감"}[ph];
+ const rum=S.rumors.filter(x=>x.r===S.round);
+ const tape=rum.map(x=>`<span class="rumt">📢 ${esc(S.teams[x.team].name)}: "${esc(x.text)}"</span>`).join("")+S.stocks.map(s=>`<span>${esc(s.name)} <b class="${kOf(S.chg[s.id])}">${arrow(S.chg[s.id])} ${Math.abs(S.chg[s.id]).toFixed(1)}%</b></span>`).join("");
+ const dieCls=f=>{const o=c.o.find(o=>o[0].includes(f));return o[1]>0?"c1":o[1]<0?"c2":"c0"};
+ let ctrl="";
+ if(ph==="news")ctrl=`<button class="btn main" onclick="beginTrade()">거래 시작 ▶</button>`;
+ if(ph==="trade")ctrl=`<button class="btn main" onclick="closeTrade()">거래 마감 · 주사위로</button>`;
+ if(ph==="roll"&&!S.roll)ctrl=S.draining?`<button class="btn main" disabled>📲 마감 전에 온 주문 정리 중…</button>`:`<button class="btn main" onclick="rollDie()">🎲 주사위 공개</button>`;
+ if(ph==="roll"&&S.roll)ctrl=`<button class="btn main" onclick="next()">${S.round>=S.cfg.rounds?"최종 순위 보기 🏁":"다음 라운드 ▶"}</button>`;
+ const canTrade=ph==="trade"||ph==="news";
+ const notesNow=S.notes.filter(n=>n.r===S.round);
+ const keyCnt=i=>notesNow.filter(n=>n.team===i).length;
+ const lastRum=rum.slice(-2).reverse();
+ $("#stage").innerHTML=`<header><div class="logo">${esc(S.cfg.cls)} <b>증권거래소</b></div>
+  <span class="chip">라운드 <span class="num">${S.round}</span> / ${S.cfg.rounds}</span><span class="chip ${ph==="trade"?"on":""}">${phName}</span>${m>1?`<span class="chip hotchip">🔥 운명의 마지막 라운드 · 변동 2배</span>`:""}
+  <div class="hright">${ph==="trade"?`<div class="timer" id="timer">거래 마감까지 <span class="num">--:--</span></div>`:""}
+  <span id="netst" class="netst">${netLabel()}</span><button class="btn mini ghost" onclick="ui.modal='qr';board()">📲 QR</button><button class="btn mini ghost" onclick="openHold()">보유 현황</button><button class="btn mini ghost" onclick="toSetup()">설정</button></div></header>
+ <div class="tape"><div class="in">${tape}${tape}${tape}</div></div>
+ <main><div><div class="list">${S.stocks.map(s=>{const ch=S.chg[s.id],k=kOf(ch);return `<div class="st${s.id===c.st.id?" hot":""}" id="row-${s.id}"><div class="ic">${esc(s.ic)}</div><div class="nm">${esc(s.name)}<small>${esc(s.sub)}</small></div><div class="pr num">${won(S.price[s.id])}</div><div class="ch num ${k}">${arrow(ch)} ${Math.abs(ch).toFixed(1)}%</div>${spark(S.hist[s.id],k)}</div>`}).join("")}</div>
+  <div class="rumbar"><div class="rlist">${lastRum.length?lastRum.map(x=>`<div><b>📢 ${esc(S.teams[x.team].name)}</b> "${esc(x.text)}"</div>`).join(""):`<div class="empty">소문 게시판 · 아직 올라온 소문이 없어요</div>`}</div>
+  ${canTrade?`<button class="btn key" onclick="openNote()">🔑 정보 쪽지 주기</button><button class="btn" onclick="openRumor()">📢 소문 올리기</button>`:""}</div></div>
+ <aside><div class="news${enter?" enter":""}"><span class="kick">속보</span><span class="stamp">${S.round}라운드</span>
+  <h2>${esc(c.h.replace("{s}",c.st.name)).replace(/\n/g,"<br>")}</h2><p>${esc(c.b)} <b>${esc(c.st.ic+" "+c.st.name)}</b>의 주사위는 이미 굴려져 있다.${m>1?" <b style='color:#c9302c'>마지막 라운드라 변동이 2배!</b>":""}</p>
+  <div class="dice">${[1,2,3,4,5,6].map(f=>`<div class="die ${dieCls(f)}${S.roll?(f===S.roll?" hit":" dim"):""}">${S.roll||ph!=="roll"?f:f}</div>`).join("")}</div>
+  <div class="outs">${c.o.map(([f,p,l])=>`<span class="o${p>0?1:p<0?2:0}">${f.length>1?f[0]+"~"+f[f.length-1]:f[0]} ${esc(l)} ${pct(p*m,0)}</span>`).join("")}</div>
+  ${S.roll&&notesNow.length?`<div class="q">🔑 이번 라운드 쪽지: ${notesNow.map(n=>`${esc(S.teams[n.team].name)} "${esc(n.text)}"`).join(" · ")}</div>`:
+  `<div class="q">모둠 질문: ${esc(c.st.name)} 1주를 사면 기대되는 수익률은?${S.ans?`<span class="ans">${evText(c)}</span>`:""}</div>`}
+ </div>
+ <div class="ctrl">${ctrl}<div class="row"><button class="btn" onclick="toggleAns()">${S.ans?"풀이 숨기기":"기대 수익률 풀이"}</button><button class="btn" onclick="undo()" ${S.log.length&&S.log[S.log.length-1].r===S.round&&canTrade?"":"disabled"}>마지막 거래 취소</button></div></div></aside></main>
+ <footer><h3><span>모둠 순위 · 총자산 (현금 + 주식)</span><span>${canTrade?"모둠 칸을 누르면 사고팔기":"거래가 마감됐습니다"}</span></h3>
+ <div class="teams" style="grid-template-columns:repeat(${Math.min(S.teams.length,8)},1fr)">${R.map((x,i)=>{const r=(x.v/S.cfg.cash-1)*100;const pv=S.roll&&S.rankPrev?S.rankPrev[x.i]:null;const mv=pv==null?0:pv-i;const k=keyCnt(x.i);
+  return `<button class="tm${i?"":" first"}${canTrade?" can":""}" ${canTrade?`onclick="openTrade(${x.i})"`:""}><div style="display:flex;align-items:center"><span class="r">${i+1}</span>${padOn()?`<span class="pdot${padSeen(x.i)?" on":""}" data-i="${x.i}"></span>`:""}<span class="n">${esc(x.t.name)}${k?` <span class="kb">🔑${k>1?k:""}</span>`:""}${mv?`<span class="mv ${mv>0?"u":"d"}">${mv>0?"▲":"▼"}${Math.abs(mv)}</span>`:""}</span></div><div class="v num">${won(x.v)}<small class="${kOf(r)}">${pct(r)}</small></div></button>`}).join("")}</div></footer>
+ ${ui.modal==="trade"?tradeHtml():ui.modal==="hold"?holdHtml():ui.modal==="note"?noteHtml():ui.modal==="rumor"?rumorHtml():ui.modal==="qr"?qrHtml():""}`;
+ if(ui.modal==="trade")sumUpd();
+ runTimer();
+}
+/* ---------- 정보 쪽지 ---------- */
+function openNote(){ui={...ui,modal:"note",nt:null,nl:1,shown:null};board()}
+function noteHtml(){const c=card();
+ if(ui.shown&&ui.shown.pad)return `<div class="modal"><div class="sheet notesheet"><h2>🔑 ${esc(S.teams[ui.shown.team].name)} 패드로 쪽지를 보냈어요 <button class="btn mini x" onclick="closeModal()">닫기</button></h2>
+  <p class="help" style="font-size:20px;margin:18px 0">${esc(S.teams[ui.shown.team].name)} 패드의 '🔑 우리 쪽지'에 몇 초 안에 떠요.<br>쪽지 내용은 칠판에 보이지 않아요.</p>
+  <button class="btn" onclick="ui.shown.pad=false;board()">패드가 안 되면: 칠판에서 가려서 보여 주기</button></div></div>`;
+ if(ui.shown)return `<div class="modal"><div class="sheet notesheet"><h2>🔑 ${esc(S.teams[ui.shown.team].name)} 정보 쪽지 <button class="btn mini x" onclick="closeModal()">닫기</button></h2>
+  <p class="help" style="font-size:18px;margin:10px 0 16px">${esc(S.teams[ui.shown.team].name)} 대표만 화면 앞으로! 다른 모둠은 뒤돌아 주세요. 아래 칸을 누르고 있는 동안만 보여요.</p>
+  <div class="hold" id="hold" onpointerdown="this.classList.add('show')" onpointerup="this.classList.remove('show')" onpointerleave="this.classList.remove('show')" oncontextmenu="return false">
+   <div class="cover">👆 누르고 있기</div><div class="secret">${esc(ui.shown.text)}</div></div>
+  <p class="help" style="margin-top:14px">💡 프로젝터 리모컨의 '화면 끄기(블랭크/AV Mute)'를 누르고 보여 주면 더 안전해요.</p></div></div>`;
+ return `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><h2>🔑 정보 쪽지 주기 <span class="cash">${esc(c.st.ic+" "+c.st.name)} · 문제를 맞힌 모둠에게</span><button class="btn mini x" onclick="closeModal()">닫기</button></h2>
+ <h3 class="sh">어느 모둠?</h3><div class="seg big">${S.teams.map((t,i)=>`<button class="${ui.nt===i?"on":""}" onclick="ui.nt=${i};board()">${esc(t.name)}</button>`).join("")}</div>
+ <h3 class="sh">어떤 정보?</h3><div class="lv">
+  <button class="${ui.nl===1?"on":""}" onclick="ui.nl=1;board()"><b>1단계 · 쉬운 문제</b><span>안 나오는 주사위 눈 하나를 알려 줘요<br>예) "이번 주사위는 5가 아니다"</span></button>
+  <button class="${ui.nl===2?"on":""}" onclick="ui.nl=2;board()"><b>2단계 · 어려운 문제</b><span>오를지 내릴지를 알려 줘요<br>예) "${esc(jo(c.st.name,"은","는"))} 이번에 오른다"</span></button></div>
+ <button class="btn main" style="width:100%;margin-top:18px;font-size:22px;padding:14px" onclick="makeNote()" ${ui.nt==null?"disabled":""}>${S.cfg.noteMode!=="pad"?"종이 쪽지를 줬다고 기록하기":"쪽지 만들기"}</button></div></div>`}
+const NJ={1:"이",2:"가",3:"이",4:"가",5:"가",6:"이"};
+const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)};
+function makeNote(){const c=card(),t=ui.nt;let text;
+ if(S.cfg.noteMode!=="pad"){S.notes.push({r:S.round,team:t,lv:ui.nl,text:`종이 ${ui.nl}단계 쪽지`,paper:1});save();ui.modal=null;toast(`${S.teams[t].name}에게 ${ui.nl}단계 쪽지를 줬다고 기록했어요`);board();return}
+ if(ui.nl===1){const told=S.notes.filter(n=>n.r===S.round&&n.team===t&&n.f).map(n=>n.f);
+  const cand=[1,2,3,4,5,6].filter(f=>f!==S.die&&!told.includes(f));
+  if(!cand.length){toast("더 알려 줄 눈이 없어요");return}
+  const f=cand[Math.floor(Math.random()*cand.length)];text=`이번 주사위는 ${f}${NJ[f]} 아니다`;S.notes.push({r:S.round,team:t,lv:1,f,text})}
+ else{const o=c.o.find(o=>o[0].includes(S.die));text=`${jo(c.st.name,"은","는")} 이번에 ${o[1]>0?"오른다":o[1]<0?"내린다":"그대로다"}`;S.notes.push({r:S.round,team:t,lv:2,text})}
+ NET.dirty[t]=1;save();ui.shown={team:t,text,pad:!!padSeen(t)};board();if(padOn())netTick()}
+/* ---------- 소문 ---------- */
+function openRumor(){ui={...ui,modal:"rumor",nt:null};board()}
+function rumorHtml(){return `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><h2>📢 소문 올리기 <span class="cash">진짜든 가짜든 괜찮아요</span><button class="btn mini x" onclick="closeModal()">닫기</button></h2>
+ <h3 class="sh">어느 모둠?</h3><div class="seg big">${S.teams.map((t,i)=>`<button class="${ui.nt===i?"on":""}" onclick="ui.nt=${i};board();setTimeout(()=>$('#rin').focus())">${esc(t.name)}</button>`).join("")}</div>
+ <p class="help" style="margin-top:6px">라운드마다 모둠당 1개. 이미 올린 모둠: ${S.rumors.filter(x=>x.r===S.round).map(x=>esc(S.teams[x.team].name)).join(", ")||"없음"}</p><h3 class="sh">소문 (30자까지)</h3><input id="rin" class="rin" maxlength="30" placeholder="예) 급식로켓 이번에 대박 난대요" onkeydown="if(event.key==='Enter')postRumor()">
+ <button class="btn main" style="width:100%;margin-top:18px;font-size:22px;padding:14px" onclick="postRumor()" ${ui.nt==null?"disabled":""}>게시판에 올리기</button></div></div>`}
+function postRumor(){const v=($("#rin")||{}).value||"";if(ui.nt==null||!v.trim())return;
+ if(S.rumors.some(x=>x.r===S.round&&x.team===ui.nt)){toast("이 모둠은 이번 라운드 소문을 이미 올렸어요");return}
+ S.rumors.push({r:S.round,team:ui.nt,text:v.trim().slice(0,30)});save();ui.modal=null;toast("소문이 퍼졌어요!");board()}
+function runTimer(){clearInterval(tick);if(S.phase!=="trade")return;
+ const f=()=>{const el=$("#timer");if(!el)return;const left=Math.ceil((S.tEnd-Date.now())/1000);const a=Math.max(0,left);
+  el.querySelector(".num").textContent=String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0");
+  el.classList.toggle("over",left<=0);if(left<=0)el.firstChild.textContent="거래 마감! ";};
+ f();tick=setInterval(f,250)}
+function beginTrade(){S.phase="trade";S.closeAt=0;S.tEnd=Date.now()+S.cfg.sec*1000;save();board()}
+async function closeTrade(){if(S.phase!=="trade")return;S.closeAt=Math.min(Date.now(),S.tEnd);S.phase="roll";S.roll=null;ui.modal=null;
+ if(padOn()){S.draining=true;save();board();try{await drain()}catch(e){}S.draining=false}
+ save();board()}
+function toggleAns(){S.ans=!S.ans;save();board()}
+function toSetup(){ui.modal=null;clearInterval(tick);cfg=null;setup()}
+
+/* ---------- 주사위 ---------- */
+let rolling=false;
+function rollDie(){if(rolling||S.roll||S.draining)return;rolling=true;
+ const c=card(),f=S.die||d6(),m=mult();
+ const ov=document.createElement("div");ov.className="bigdie";ov.innerHTML=`<div><div class="cube spin num">?</div><div class="res"></div></div>`;$("#stage").appendChild(ov);
+ const cube=ov.querySelector(".cube");const sp=setInterval(()=>{cube.textContent=d6()},80);
+ setTimeout(()=>{clearInterval(sp);cube.classList.remove("spin");cube.textContent=f;
+  const o=c.o.find(o=>o[0].includes(f));
+  ov.querySelector(".res").innerHTML=`<span class="${kOf(o[1])}">${esc(o[2])} · ${esc(c.st.name)} ${pct(o[1]*m,0)}</span>`;
+  setTimeout(()=>{ov.remove();apply(c,f,o[1]*m);rolling=false;
+   if(S.evPlan&&S.evPlan[S.round]!=null&&!S.evDone)setTimeout(showEvent,1100)},1600)},1400)}
+function apply(c,f,p){
+ const R=ranked();S.rankPrev={};R.forEach((x,i)=>S.rankPrev[x.i]=i);
+ S.roll=f;S.base={...S.price};const m=mult();
+ for(const s of S.stocks){const ch=s.id===c.st.id?p:(Math.floor(Math.random()*9)-4)*m;
+  const np=Math.max(100,Math.round(S.price[s.id]*(1+ch/100)/100)*100);
+  S.chg[s.id]=(np/S.price[s.id]-1)*100;S.price[s.id]=np;S.hist[s.id].push(np)}
+ save();board();flash();
+}
+function flash(){for(const s of S.stocks){const el=$("#row-"+s.id);if(el&&S.chg[s.id]){el.classList.add(S.chg[s.id]>0?"flashu":"flashd");setTimeout(()=>el.classList.remove("flashu","flashd"),900)}}}
+/* ---------- 돌발 이벤트 ---------- */
+function evStock(){let best=S.stocks[0],bq=-1;for(const s of S.stocks){const q=S.teams.reduce((a,t)=>a+(t.hold[s.id]||0),0);if(q>bq){bq=q;best=s}}return best}
+function showEvent(){if($("#evov")||!S.evPlan||S.evPlan[S.round]==null||S.evDone||S.phase!=="roll"||!S.roll)return;const e=EVENTS[S.evPlan[S.round]],st=evStock();
+ const ov=document.createElement("div");ov.className="bigdie";ov.id="evov";
+ ov.innerHTML=`<div class="evcard"><div class="evk">⚠ 돌발 이벤트</div><div class="evi">${e.ic}</div><h2>${esc(e.h)}</h2><p>${esc(e.b.replace("{s}",st.ic+" "+st.name))}</p><button class="btn main" style="font-size:22px;padding:14px 40px;margin-top:18px" onclick="applyEvent()">적용하기</button></div>`;
+ $("#stage").appendChild(ov)}
+function applyEvent(){if(S.evDone)return;const e=EVENTS[S.evPlan[S.round]],f=e.f,st=evStock();
+ const R=ranked();
+ for(const s of S.stocks){let x=0;if(f.all)x=f.all;if(f.storm)x=S.chg[s.id]>0?f.storm:S.chg[s.id]<0?-f.storm:0;
+  if(x){const np=Math.max(100,Math.round(S.price[s.id]*(1+x/100)/100)*100);S.price[s.id]=np;S.hist[s.id][S.hist[s.id].length-1]=np;
+   S.chg[s.id]=(np/S.base[s.id]-1)*100}}
+ if(f.div)for(const t of S.teams)t.cash+=Math.round((t.hold[st.id]||0)*S.price[st.id]*f.div/100);
+ if(f.tax)for(const t of S.teams)t.cash-=Math.round(t.cash*f.tax/100);
+ S.evDone=true;save();const ov=$("#evov");if(ov)ov.remove();board();flash();toast(e.h+" 적용!")}
+function next(){
+ if(rolling)return;
+ if(S.roll&&S.evPlan&&S.evPlan[S.round]!=null&&!S.evDone){showEvent();return}
+ if(S.round>=S.cfg.rounds){S.phase="end";save();endView();return}
+ S.round++;if(S.used>=S.deck.length){S.deck=shuffle(CARDS.map((_,i)=>i));S.used=0}
+ S.card=S.deck[S.used++];S.phase="news";S.roll=null;S.ans=false;S.die=(S.cfg.dice&&S.cfg.dice[S.round])||d6();S.evDone=false;S.rankPrev=null;save();board(true)}
+
+/* ---------- 거래 ---------- */
+function openTrade(i){ui={modal:"trade",team:i,stock:ui.stock||card().st.id,qty:1,msg:"",msgk:""};board()}
+function closeModal(){ui.modal=null;ui.shown=null;S.phase==="end"?endView():board()}
+function tradeHtml(){const t=S.teams[ui.team],sid=ui.stock,p=S.price[sid],have=t.hold[sid]||0,q=ui.qty;
+ const mine=S.log.filter(l=>l.team===ui.team&&l.r===S.round);
+ return `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">
+ <h2>${esc(t.name)} 거래 <span class="cash">현금 <span class="num">${won(t.cash)}</span>원 · 총자산 <span class="num">${won(total(t))}</span>원</span><button class="btn mini x" onclick="closeModal()">닫기</button></h2>
+ <div class="pick">${S.stocks.map(s=>`<button class="pk${s.id===sid?" on":""}" onclick="ui.stock='${s.id}';ui.msg='';board()"><span class="ic">${esc(s.ic)}</span><b>${esc(s.name)}</b><span class="num">${won(S.price[s.id])}</span><small>보유</small><span class="hv">${t.hold[s.id]||0}주</span></button>`).join("")}</div>
+ <div class="qty"><span style="font-size:18px;font-weight:600;color:var(--dim);margin-right:6px">수량</span>
+  <button class="btn" onclick="setQ(-10)">−10</button><button class="btn" onclick="setQ(-1)">−1</button>
+  <input id="qin" type="number" min="1" value="${q}" oninput="ui.qty=Math.max(1,Math.floor(+this.value||1));sumUpd()">
+  <button class="btn" onclick="setQ(1)">+1</button><button class="btn" onclick="setQ(10)">+10</button>
+  <button class="btn ghost" onclick="ui.qty=Math.max(1,Math.floor(${t.cash}/${p}));board()">살 수 있는 만큼</button>
+  <button class="btn ghost" onclick="ui.qty=Math.max(1,${have});board()">가진 만큼</button></div>
+ <div class="sum" id="sum"></div>
+ <div class="acts"><button class="btn buy" onclick="trade(1)">사기 (매수)</button><button class="btn sell" onclick="trade(-1)">팔기 (매도)</button></div>
+ <div class="msg ${ui.msgk}">${esc(ui.msg)}</div>
+ <div class="tlog">${mine.length?"이번 라운드 거래: "+mine.map(l=>`<span class="${l.q>0?"u":"d"}">${esc(stockOf(l.s).name)} ${Math.abs(l.q)}주 ${l.q>0?"매수":"매도"}</span>`).join(" · "):"이번 라운드 거래 없음"}</div>
+ </div></div>`}
+function setQ(d){ui.qty=Math.max(1,ui.qty+d);board()}
+function sumUpd(){const el=$("#sum");if(!el)return;const p=S.price[ui.stock];el.innerHTML=`${esc(stockOf(ui.stock).name)} <b class="num">${won(p)}</b>원 × <b class="num">${ui.qty}</b>주 = <b class="num">${won(p*ui.qty)}</b>원`}
+function trade(dir){const t=S.teams[ui.team],sid=ui.stock,p=S.price[sid],q=ui.qty,have=t.hold[sid]||0;
+ if(dir>0&&p*q>t.cash){ui.msg=`현금이 모자라요. 최대 ${Math.floor(t.cash/p)}주까지 살 수 있어요.`;ui.msgk="err";return board()}
+ if(dir<0&&q>have){ui.msg=`가진 주식이 ${have}주뿐이에요.`;ui.msgk="err";return board()}
+ t.cash-=dir*p*q;t.hold[sid]=have+dir*q;if(!t.hold[sid])delete t.hold[sid];
+ S.log.push({r:S.round,team:ui.team,s:sid,q:dir*q,p});save();
+ ui.msg=`${stockOf(sid).name} ${q}주 ${dir>0?"샀어요":"팔았어요"}.`;ui.msgk="ok";board()}
+function undo(){const l=S.log[S.log.length-1];if(!l||l.r!==S.round)return;
+ const t=S.teams[l.team];if(!confirm(`${t.name}의 '${stockOf(l.s).name} ${Math.abs(l.q)}주 ${l.q>0?"매수":"매도"}'를 취소할까요?`))return;
+ t.cash+=l.q*l.p;t.hold[l.s]=(t.hold[l.s]||0)-l.q;if(!t.hold[l.s])delete t.hold[l.s];S.log.pop();save();toast("거래를 취소했어요");board()}
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;$("#stage").appendChild(d);setTimeout(()=>d.remove(),1600)}
+
+/* ---------- 보유 현황 ---------- */
+function openHold(){ui.modal="hold";board()}
+function holdHtml(){return `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" style="width:1180px">
+ <h2>보유 현황 <span class="cash">라운드 ${S.round} 기준</span><button class="btn mini x" onclick="closeModal()">닫기</button></h2>
+ <table><tr><th>모둠</th>${S.stocks.map(s=>`<th>${esc(s.ic)} ${esc(s.name)}</th>`).join("")}<th>현금</th><th>총자산</th><th>수익률</th></tr>
+ ${ranked().map(({t,v})=>`<tr><td><b>${esc(t.name)}</b></td>${S.stocks.map(s=>`<td class="num">${t.hold[s.id]||"·"}</td>`).join("")}<td class="num">${won(t.cash)}</td><td class="num">${won(v)}</td><td class="num ${kOf(v-S.cfg.cash)}">${pct((v/S.cfg.cash-1)*100)}</td></tr>`).join("")}</table></div></div>`}
+
+/* ---------- 끝 ---------- */
+function endView(){clearInterval(tick);const R=ranked();
+ const best=S.stocks.map(s=>({s,r:(S.price[s.id]/s.p-1)*100})).sort((a,b)=>b.r-a.r);
+ $("#stage").innerHTML=`<header><div class="logo">${esc(S.cfg.cls)} <b>증권거래소</b></div><span class="chip on">장 마감 · ${S.cfg.rounds}라운드 끝</span>
+ <div class="hright"><button class="btn mini ghost" onclick="openHoldEnd()">보유 현황</button><button class="btn mini" onclick="toSetup()">새 게임</button></div></header>
+ <div class="endv" style="display:grid;grid-template-columns:1fr 380px;gap:40px"><div><h1>최종 순위 <b>🏁</b></h1>
+ <div class="pod">${R.map((x,i)=>{const r=(x.v/S.cfg.cash-1)*100;return `<div class="tm${i?"":" first"}"><div style="display:flex;align-items:center"><span class="r">${i+1}</span><span class="n">${i===0?"👑 ":""}${esc(x.t.name)}</span></div><div class="v num">${won(x.v)}원 <small class="${kOf(r)}">${pct(r)}</small></div></div>`}).join("")}</div></div>
+ <div><h3 style="color:var(--dim);font-size:18px;margin:14px 0 12px">회사별 성적 (시작 10,000원)</h3><div class="list">${best.map(({s,r})=>`<div class="st" style="grid-template-columns:46px 1fr 110px;height:58px"><div class="ic" style="width:40px;height:40px">${esc(s.ic)}</div><div class="nm" style="font-size:19px">${esc(s.name)}</div><div class="ch num ${kOf(r)}">${pct(r)}</div></div>`).join("")}</div></div></div>${ui.modal==="hold"?holdHtml():""}`}
+function openHoldEnd(){ui.modal="hold";endView()}
+
+/* ---------- 시작 ---------- */
+
+/* 우리반 증권거래소 — 칠판·패드 연결 규칙 (앱스 스크립트와 시험용 가짜 서버가 같이 씀)
+   칠판(교사 화면)이 게임의 주인이다. 서버는 칠판 상태를 패드에 나눠 주고, 패드 주문을 칠판에 넘겨 줄 뿐이다. */
+var SERVER = (function () {
+  function hash(s) { var h = 5381; s = String(s); for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function okCode(c) { return /^[0-9]{4,6}$/.test(String(c || '')); }
+  function handle(DB, q, now) {
+    var code = String(q.code || '');
+    if (!okCode(code)) return { err: 'code' };
+    var meta = DB.get('m:' + code);
+    if (q.a === 'open') {
+      if (!q.key || String(q.key).length < 12) return { err: 'key' };
+      if (meta && meta.kh !== hash(q.key) && now - meta.at < 6 * 3600000) return { err: 'taken' };
+      DB.put('m:' + code, { kh: hash(q.key), at: now });
+      DB.putC('q:' + code, []);
+      return { ok: 1, now: now };
+    }
+    if (!meta) return { err: 'nogame' };
+    var teacher = q.key && hash(q.key) === meta.kh;
+    if (q.a === 'push') {
+      if (!teacher) return { err: 'key' };
+      if (q.st) { q.st.sAt = now; DB.put('s:' + code, q.st); }
+      if (q.priv) for (var t in q.priv) DB.put('n:' + code + ':' + t, q.priv[t]);
+      var got = DB.lock(function () { var a = DB.getC('q:' + code) || []; if (a.length) DB.putC('q:' + code, []); return a; });
+      var seen = {}, bound = {}, n = (q.st && q.st.teams ? q.st.teams.length : (q.nTeams || 8));
+      for (var i = 0; i < n; i++) { seen[i] = DB.seen(code, i); bound[i] = DB.get('b:' + code + ':' + i) ? 1 : 0; }
+      return { ok: 1, now: now, inbox: got, seen: seen, bound: bound };
+    }
+    if (q.a === 'unbind') {
+      if (!teacher) return { err: 'key' };
+      DB.del('b:' + code + ':' + parseInt(q.team, 10));
+      return { ok: 1, now: now };
+    }
+    var team = parseInt(q.team, 10);
+    // 패드 한 대가 처음 고른 모둠에 묶인다. 다른 패드는 선생님이 풀어 줄 때까지 그 모둠을 못 쓴다.
+    function bindOk() {
+      if (!(team >= 0 && team < 8) || !q.dev) return false;
+      var k = 'b:' + code + ':' + team, b = DB.get(k);
+      if (!b) { DB.put(k, { dev: String(q.dev).slice(0, 24), at: now }); return true; }
+      return b.dev === String(q.dev).slice(0, 24);
+    }
+    if (q.a === 'pull') {
+      var st = DB.get('s:' + code);
+      if (!st) return { ok: 1, now: now, wait: 1 };
+      var out = { ok: 1, now: now };
+      if (team >= 0 && team < (st.teams || []).length) {
+        if (!bindOk()) { out.taken = 1; team = -1; } else DB.mark(code, team, now);
+      }
+      if (q.v !== st.v || out.taken) out.st = st;
+      if (team >= 0) out.notes = DB.get('n:' + code + ':' + team) || [];
+      return out;
+    }
+    if (q.a === 'order' || q.a === 'rumor') {
+      if (!(team >= 0 && team < 8) || !q.id) return { err: 'bad' };
+      if (!bindOk()) return { err: 'taken' };
+      var item = { k: q.a, team: team, id: String(q.id).slice(0, 24), at: now, round: parseInt(q.round, 10) || 0 };
+      if (q.a === 'order') { item.s = String(q.s || '').slice(0, 12); item.q = Math.max(-9999, Math.min(9999, parseInt(q.q, 10) || 0)); if (!item.q) return { err: 'bad' }; }
+      else { item.text = String(q.text || '').slice(0, 30); if (!item.text.trim()) return { err: 'bad' }; }
+      DB.mark(code, team, now);
+      DB.lock(function () { var a = DB.getC('q:' + code) || []; if (a.length < 300) a.push(item); DB.putC('q:' + code, a); });
+      return { ok: 1, now: now };
+    }
+    return { err: 'what' };
+  }
+  return { handle: handle, hash: hash };
+})();
+
+
+/* ---------- 칠판 ↔ 서버 연결 ---------- */
+const CONF=window.STOCK_CONFIG||{};
+const QS=new URLSearchParams(location.search);
+function apiUrl(){return (QS.get("api")||CONF.api||localStorage.getItem("classStock.api")||"").trim()}
+async function call(o,url){const r=await fetch(url||apiUrl(),{method:"POST",body:JSON.stringify(o),headers:{"Content-Type":"text/plain;charset=utf-8"}});return r.json()}
+const NET={timer:null,busy:false,pushedV:-1,dirty:{},seen:{},bound:{},sNow:0,off:null,ok:false,fail:0,lastOk:0};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function padOn(){return !!(S&&S.srv&&apiUrl())}
+function rid(n){const a="abcdefghijkmnpqrstuvwxyz23456789";let s="";const r=crypto.getRandomValues(new Uint8Array(n));for(const x of r)s+=a[x%a.length];return s}
+async function openServer(){
+ for(let i=0;i<5;i++){const code=String(1000+Math.floor(Math.random()*9000)),key=rid(20);
+  try{const r=await call({a:"open",code,key});if(r.ok){S.srv={code,key};save();NET.pushedV=-1;S.notes.forEach(n=>NET.dirty[n.team]=1);startNet();return true}if(r.err!=="taken")throw new Error(r.err)}
+  catch(e){toast("패드 연결 실패: 서버 주소를 확인하세요");console.warn(e);return false}}
+ return false}
+function pubState(){return {v:S.v,cls:S.cfg.cls,round:S.round,rounds:S.cfg.rounds,phase:S.phase,tEnd:S.phase==="trade"?S.tEnd:0,bNow:Date.now(),m:mult(),
+ stocks:S.stocks.map(s=>({id:s.id,ic:s.ic,name:s.name,p:S.price[s.id],c:Math.round((S.chg[s.id]||0)*10)/10})),
+ teams:S.teams.map(t=>({name:t.name,cash:t.cash,hold:t.hold})),res:S.res||{},
+ bound:NET.bound,rum:Object.fromEntries((S.rumors||[]).filter(x=>x.r===S.round).map(x=>[x.team,1]))}}
+function startNet(){clearInterval(NET.timer);if(!padOn())return;NET.timer=setInterval(netTick,1500);netTick()}
+async function netTick(){if(NET.busy||!padOn())return;NET.busy=true;
+ try{const q={a:"push",code:S.srv.code,key:S.srv.key,nTeams:S.teams.length};
+  if(NET.pushedV!==S.v)q.st=pubState();
+  const dt=Object.keys(NET.dirty);if(dt.length){q.priv={};dt.forEach(t=>q.priv[t]=(S.notes||[]).filter(n=>n.team==t).map(n=>({r:n.r,lv:n.lv,text:n.text})))}
+  const v=S.v,t0=Date.now(),r=await call(q),t1=Date.now();
+  if(r.ok){const off=r.now-(t0+t1)/2;NET.off=NET.off==null?off:Math.round(NET.off*.7+off*.3);
+   const bs=JSON.stringify(r.bound||{});if(bs!==JSON.stringify(NET.bound)){NET.bound=r.bound||{};S.v++;if(ui.modal==="qr")rerender()}if(q.st)NET.pushedV=v;dt.forEach(t=>delete NET.dirty[t]);NET.seen=r.seen||{};NET.sNow=r.now;NET.ok=true;NET.fail=0;NET.lastOk=Date.now();
+   if(r.inbox&&r.inbox.length)inbox(r.inbox);else dotUpd()}
+  else if(r.err==="key"||r.err==="nogame"){NET.ok=false;toast("패드 연결이 끊겼어요. 'QR'에서 다시 연결하세요");S.srv=null;save();clearInterval(NET.timer)}
+ }catch(e){NET.fail++;NET.ok=false;dotUpd()}finally{NET.busy=false}}
+/* 마감 = 타이머 0초와 마감 버튼 중 빠른 쪽. 그 전에 서버에 도착한 주문은 늦게 가져와도 체결한다. */
+function orderLate(it){
+ if(it.round&&it.round!==S.round)return "라운드가 바뀌어서 처리하지 않았어요";
+ if(S.phase==="news")return "거래 시작 전이에요";
+ if(S.phase==="end"||S.roll)return "거래가 끝났어요";
+ const dl=S.closeAt?Math.min(S.closeAt,S.tEnd):S.tEnd,at=it.at-(NET.off||0);
+ if(at>dl+800)return "거래 시간이 끝난 뒤에 도착했어요";
+ return ""}
+async function drain(){for(let i=0;i<2;i++){while(NET.busy)await sleep(80);await netTick()}}
+async function unbind(i){if(!padOn())return;if(!confirm(`${S.teams[i].name} 패드 연결을 풀까요? 다음에 이 모둠을 고르는 패드가 새로 연결돼요.`))return;
+ try{const r=await call({a:"unbind",code:S.srv.code,key:S.srv.key,team:i});if(r.ok){NET.bound[i]=0;S.v++;toast("연결을 풀었어요");rerender()}}catch(e){toast("풀지 못했어요")}}
+function padSeen(i){return NET.ok&&NET.sNow&&NET.seen[i]&&NET.sNow-NET.seen[i]<9000}
+function dotUpd(){document.querySelectorAll(".pdot").forEach(el=>{const i=+el.dataset.i;el.classList.toggle("on",!!padSeen(i))});
+ const n=$("#netst");if(n)n.innerHTML=netLabel()}
+function netLabel(){if(!padOn())return "";const c=S.teams.filter((_,i)=>padSeen(i)).length;return `${NET.ok?"🟢":"🔴"} 패드 ${c}/${S.teams.length}`}
+function addRes(team,id,ok,msg){S.res=S.res||{};const a=S.res[team]=S.res[team]||[];a.push({id,ok:ok?1:0,msg});while(a.length>8)a.shift()}
+function inbox(items){let changed=false;
+ for(const it of items){const t=S.teams[it.team];if(!t)continue;
+  if((S.seenIds||(S.seenIds={}))[it.id])continue;S.seenIds[it.id]=1;changed=true;
+  if(it.k==="order"){
+   const s=stockOf(it.s);if(!s){addRes(it.team,it.id,0,"없는 회사예요");continue}
+   const why=orderLate(it);if(why){addRes(it.team,it.id,0,why);continue}
+   const p=S.price[s.id],q=Math.abs(it.q),dir=it.q>0?1:-1,have=t.hold[s.id]||0;
+   if(dir>0&&p*q>t.cash){addRes(it.team,it.id,0,`현금이 모자라요 (최대 ${Math.floor(t.cash/p)}주)`);continue}
+   if(dir<0&&q>have){addRes(it.team,it.id,0,`가진 주식이 ${have}주뿐이에요`);continue}
+   t.cash-=dir*p*q;t.hold[s.id]=have+dir*q;if(!t.hold[s.id])delete t.hold[s.id];
+   S.log.push({r:S.round,team:it.team,s:s.id,q:dir*q,p,pad:1});
+   addRes(it.team,it.id,1,`${s.name} ${q}주 ${dir>0?"매수":"매도"} 완료 (${won(p*q)}원)`);
+   toast(`📲 ${t.name}: ${s.name} ${q}주 ${dir>0?"매수":"매도"}`)}
+  else if(it.k==="rumor"){
+   if(it.round&&it.round!==S.round){addRes(it.team,it.id,0,"라운드가 바뀌어서 올리지 않았어요");continue}
+   if((S.rumors||[]).some(x=>x.r===S.round&&x.team===it.team)){addRes(it.team,it.id,0,"이번 라운드 소문은 이미 올렸어요");continue}
+   if(S.phase==="roll"||S.phase==="end"){addRes(it.team,it.id,0,"지금은 소문을 올릴 수 없어요");continue}
+   S.rumors.push({r:S.round,team:it.team,text:it.text,pad:1});addRes(it.team,it.id,1,"소문을 올렸어요");toast(`📢 ${t.name}이 소문을 퍼뜨렸어요!`)}}
+ if(changed){save();rerender()}}
+let needR=false;
+function rerender(){if(rolling||$("#evov")||ui.modal==="rumor"||ui.modal==="note"||ui.modal==="qr"&&false){needR=true;dotUpd();return}needR=false;if(S.phase==="end")endView();else board()}
+function qrHtml(){if(!padOn())return `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" style="width:720px"><h2>📲 패드 연결 <button class="btn mini x" onclick="closeModal()">닫기</button></h2>
+ <p class="help" style="font-size:18px;margin-top:14px">${apiUrl()?"아직 패드 연결을 열지 않았어요.":"설정에 서버 주소(앱스 스크립트)가 없어서 칠판만으로 진행해요."}</p>
+ ${apiUrl()?`<button class="btn main" style="margin-top:16px;width:100%;font-size:20px;padding:14px" onclick="openServer().then(ok=>{if(ok){ui.modal='qr';board()}})">패드 연결 열기</button>`:""}</div></div>`;
+ const link=padLink();let svg="";try{const q=qrcode(0,"M");q.addData(link);q.make();svg=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}
+ return `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet qrsheet"><h2>📲 패드로 접속하기 <button class="btn mini x" onclick="closeModal()">닫기</button></h2>
+ <div class="qrwrap"><div class="qrbox">${svg}</div><div><div class="help" style="font-size:19px">모둠 패드로 QR을 찍고<br>우리 모둠을 고르세요.</div><div class="codebig num">${S.srv.code}</div><div class="help">게임 번호</div>
+ <div class="plist">${S.teams.map((t,i)=>`<div><span class="pdot${padSeen(i)?" on":""}" data-i="${i}"></span>${esc(t.name)}${NET.bound[i]?`<button class="btn mini ghost ub" onclick="unbind(${i})">풀기</button>`:""}</div>`).join("")}</div>
+ <p class="help" style="margin-top:10px">처음 고른 패드가 그 모둠에 묶여요. 다른 패드로 바꾸려면 '풀기'.</p></div></div>
+ <div class="linkline">${esc(link)}</div></div></div>`}
+function padLink(){const base=location.href.split("?")[0].split("#")[0];const u=new URL(base);u.searchParams.set("join",S.srv.code);if(!CONF.api&&apiUrl())u.searchParams.set("api",apiUrl());return u.toString()}
+
+/* ---------- 학생 명단 · 모둠 편성 ---------- */
+const RKEY="classStock.rosters";
+function rosters(){try{return JSON.parse(localStorage.getItem(RKEY))||{}}catch(e){return {}}}
+function saveRoster(name,list){const r=rosters();r[name]=list;localStorage.setItem(RKEY,JSON.stringify(r))}
+const isNum=v=>v!==""&&v!=null&&!isNaN(+String(v).replace(/,/g,""));
+const toN=v=>isNum(v)?+String(v).replace(/,/g,""):0;
+/* 표(2차원 배열)에서 학생 읽기: 머리줄(이름/상점/벌점/번호)이 있으면 그걸로, 없으면 이름 뒤 숫자 = 상점, 벌점 */
+function parseRows(rows,swap){
+ rows=rows.map(r=>r.map(c=>String(c==null?"":c).trim())).filter(r=>r.some(c=>c));
+ let hi=-1,col={};
+ for(let i=0;i<Math.min(rows.length,8);i++){const r=rows[i];const ni=r.findIndex(c=>/^(이름|성명|학생\s*이름|학생명)$/.test(c.replace(/\s/g,""))||/이름|성명/.test(c));
+  if(ni>=0&&r.some(c=>/상점|벌점|번호/.test(c))||ni>=0&&r.length>1){hi=i;col.name=ni;
+   r.forEach((c,j)=>{const t=c.replace(/\s/g,"");if(/^상점|상점(합계|누계)?$/.test(t)&&col.m==null)col.m=j;else if(/^벌점|벌점(합계|누계)?$/.test(t)&&col.d==null)col.d=j;else if(/^번호|^번$|학번/.test(t)&&col.no==null)col.no=j});break}}
+ const out=[];
+ rows.slice(hi+1).forEach(r=>{let name,m=0,d=0,no="";
+  if(hi>=0){name=r[col.name];if(col.m!=null)m=toN(r[col.m]);if(col.d!=null)d=toN(r[col.d]);if(col.no!=null)no=r[col.no]}
+  else{const ni=r.findIndex(c=>c&&!isNum(c));if(ni<0)return;name=r[ni];if(ni>0&&isNum(r[ni-1]))no=r[ni-1];const nums=r.slice(ni+1).filter(isNum).map(toN);m=nums[0]||0;d=nums[1]||0}
+  if(!name||isNum(name)||/^(이름|성명|합계|계|평균)$/.test(name))return;
+  name=name.replace(/\s+/g," ").slice(0,12);if(swap)[m,d]=[d,m];out.push({no,name,m,d})});
+ return {list:out,head:hi>=0,col}}
+function parseText(t,swap){const rows=t.split(/\r?\n/).map(l=>l.includes("\t")?l.split("\t"):l.includes(",")?l.split(","):l.trim().split(/\s+/));return parseRows(rows,swap)}
+let XLSXP=null;
+function loadXLSX(){if(window.XLSX)return Promise.resolve();if(XLSXP)return XLSXP;
+ XLSXP=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";s.onload=ok;s.onerror=()=>{XLSXP=null;no()};document.head.appendChild(s)});return XLSXP}
+async function readExcel(file){await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""})}
+
+/* 편성 화면 상태 */
+let F=null;
+function sortStu(l){return l.slice().sort((a,b)=>b.m-a.m||a.d-b.d||a.tie-b.tie)}
+function openRoster(){ui.modal="roster";ui.rtext=ui.rtext||"";ui.rswap=false;ui.rprev=null;setup()}
+function rosterHtml(){const saved=Object.keys(rosters());const pv=ui.rprev;
+ return `<div class="modal"><div class="sheet" style="width:1100px"><h2>👥 학생 명단 <span class="cash">상점·벌점으로 대표를 정해요</span><button class="btn mini x" onclick="ui.modal=null;setup()">닫기</button></h2>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px"><div>
+  <div class="f"><span>반 이름</span><input id="rname" value="${esc(cfg.rname||cfg.cls)}"></div>
+  ${saved.length?`<div class="f"><span>저장된 반</span><div class="seg">${saved.map(n=>`<button onclick="useRoster('${esc(n).replace(/'/g,"\\'")}')">${esc(n)}</button>`).join("")}</div></div>`:""}
+  <label class="btn" style="display:inline-flex;align-items:center;gap:8px">📄 엑셀 파일 고르기<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="rFile(this.files[0])"></label>
+  <p class="help" style="margin:10px 0 6px">또는 엑셀·PDF·한글 표를 복사해서 붙여 넣으세요. 한 줄에 한 명, <b>이름 상점 벌점</b> 순서. 머리줄(이름·상점·벌점)이 있으면 그 순서를 따라요.</p>
+  <textarea id="rtext" class="rta" placeholder="1 김하늘 12 3&#10;2 이바다 8 0&#10;3 박구름 5 6" oninput="ui.rtext=this.value;rParse()">${esc(ui.rtext)}</textarea>
+  <div style="display:flex;gap:10px;margin-top:10px"><button class="btn" onclick="ui.rswap=!ui.rswap;rParse()">⇄ 상점·벌점 칸 바꾸기</button></div>
+ </div><div><h3 class="sh" style="margin-top:0">읽은 결과 ${pv?`<b style="color:var(--amber)">${pv.list.length}명</b>`:""}</h3>
+  <div class="rprev">${pv&&pv.list.length?`<table><tr><th>번호</th><th>이름</th><th>상점</th><th>벌점</th></tr>${sortStu(pv.list.map((x,i)=>({...x,tie:i}))).map(x=>`<tr><td>${esc(x.no)}</td><td>${esc(x.name)}</td><td class="num">${x.m}</td><td class="num">${x.d}</td></tr>`).join("")}</table>`:`<p class="help">아직 읽은 학생이 없어요.</p>`}</div>
+ </div></div>
+ <button class="btn main" style="width:100%;margin-top:16px;font-size:21px;padding:14px" onclick="rSave()" ${pv&&pv.list.length>=cfg.n?"":"disabled"}>이 명단으로 모둠 편성하기 →</button>
+ ${pv&&pv.list.length&&pv.list.length<cfg.n?`<p class="msg err">학생 수가 모둠 수(${cfg.n})보다 적어요.</p>`:""}</div></div>`}
+function rParse(){ui.rprev=ui.rtext.trim()?parseText(ui.rtext,ui.rswap):null;const keep=$("#rtext");const pos=keep?keep.selectionStart:0;setup();const t=$("#rtext");if(t){t.focus();t.setSelectionRange(pos,pos)}}
+async function rFile(f){if(!f)return;try{const rows=/\.csv$/i.test(f.name)?(await f.text()).split(/\r?\n/).map(l=>l.split(",")):await readExcel(f);
+ ui.rtext=rows.map(r=>r.join("\t")).join("\n");ui.rprev=parseRows(rows,ui.rswap);setup()}catch(e){alert("엑셀 파일을 읽지 못했어요. 내용을 복사해서 붙여 넣어 주세요.")}}
+function useRoster(n){const l=rosters()[n];if(!l)return;cfg.rname=n;ui.rtext=l.map(x=>[x.no,x.name,x.m,x.d].join("\t")).join("\n");ui.rprev={list:l};setup()}
+function rSave(){const n=($("#rname").value||cfg.cls).trim();cfg.rname=n;saveRoster(n,ui.rprev.list);
+ F={stu:ui.rprev.list.map((x,i)=>({...x,tie:Math.random()})),n:cfg.n,teams:[],mode:"",turn:0,order:[],sel:null};
+ const s=sortStu(F.stu);F.teams=Array.from({length:cfg.n},(_,i)=>({rep:s[i].name,mem:[s[i].name]}));
+ ui.modal=null;formation()}
+function fRest(){const used=new Set(F.teams.flatMap(t=>t.mem));return sortStu(F.stu.filter(x=>!used.has(x.name)))}
+function fReset(){const s=sortStu(F.stu);F.teams=F.teams.map((t,i)=>({rep:t.rep,mem:[t.rep]}));F.mode="";F.sel=null}
+function fAuto(){fReset();const n=F.n;let i=0;for(const x of fRest()){const round=Math.floor(i/n),k=i%n;const ti=round%2===0?n-1-k:k;F.teams[ti].mem.push(x.name);i++}F.mode="auto";formation()}
+function fRandom(){fReset();shuffle(fRest()).forEach((x,i)=>F.teams[i%F.n].mem.push(x.name));F.mode="random";formation()}
+function fDraft(){fReset();const n=F.n,rest=fRest().length;F.order=[];for(let r=0;F.order.length<rest;r++)for(let k=0;k<n&&F.order.length<rest;k++)F.order.push(r%2===0?k:n-1-k);F.turn=0;F.mode="draft";formation()}
+function fClick(name){
+ if(F.mode==="draft"&&F.turn<F.order.length&&fRest().some(x=>x.name===name)){F.teams[F.order[F.turn]].mem.push(name);F.turn++;formation();return}
+ F.sel=F.sel===name?null:name;formation()}
+function fTeam(i){if(!F.sel)return;const nm=F.sel;F.teams.forEach(t=>{t.mem=t.mem.filter(x=>x!==nm);if(t.rep===nm)t.rep=t.mem[0]||""});F.teams[i].mem.push(nm);if(!F.teams[i].rep)F.teams[i].rep=nm;F.sel=null;formation()}
+function fRep(i,nm){F.teams[i].rep=nm;formation()}
+function fDone(){cfg.members=F.teams.map(t=>t.mem.slice());cfg.reps=F.teams.map(t=>t.rep);cfg.teams=cfg.teams.map((x,i)=>i<F.n?x:x);F=null;setup()}
+function formation(){const rest=fRest(),cur=F.mode==="draft"&&F.turn<F.order.length?F.order[F.turn]:-1;const sc=Object.fromEntries(F.stu.map(x=>[x.name,x]));
+ const chip=(nm,cls="")=>{const x=sc[nm]||{m:0};return `<button class="chip2 ${cls}${F.sel===nm?" sel":""}" onclick="event.stopPropagation();fClick('${esc(nm).replace(/'/g,"\\'")}')">${esc(nm)}<small>${x.m}</small></button>`};
+ $("#stage").innerHTML=`<header><div class="logo">${esc(cfg.rname||cfg.cls)} <b>모둠 편성</b></div><span class="chip on">대표 = 상점 많은 순</span>
+ <div class="hright"><button class="btn mini" onclick="fAuto()">⚖️ 자동 배치(고르게)</button><button class="btn mini" onclick="fRandom()">🎲 무작위</button><button class="btn mini" onclick="fDraft()">🙋 대표가 뽑기</button><button class="btn mini ghost" onclick="fReset();formation()">처음부터</button><button class="btn mini main" onclick="fDone()" ${rest.length?"disabled":""}>편성 완료</button></div></header>
+ <div class="form">
+  <div class="fleft"><h3>${F.mode==="draft"?(cur>=0?`🙋 <b>${esc(cfg.teams[cur])}</b> 대표 <b>${esc(F.teams[cur].rep)}</b> 차례! 뽑을 학생을 누르세요`:"뽑기 끝!"):`남은 학생 ${rest.length}명`}</h3>
+   <div class="chips">${rest.map(x=>chip(x.name)).join("")||`<p class="help">모두 배치됐어요. 학생을 누른 뒤 다른 모둠을 누르면 옮길 수 있어요.</p>`}</div>
+   <p class="help" style="margin-top:12px">작은 숫자는 상점이에요. 학생을 누르고 모둠 칸을 누르면 그 모둠으로 옮겨요. 모둠 안 학생을 두 번 누르면 대표로 바뀌어요.</p></div>
+  <div class="fteams" style="grid-template-columns:repeat(${F.n<=4?F.n:Math.ceil(F.n/2)},1fr)">${F.teams.map((t,i)=>`<div class="fteam${cur===i?" turn":""}${F.sel?" can":""}" onclick="fTeam(${i})"><h4>${esc(cfg.teams[i])} <span>${t.mem.length}명</span></h4>
+   ${t.mem.map(nm=>nm===t.rep?`<div class="repl">👑 ${chip(nm,"rep")}</div>`:`<span ondblclick="event.stopPropagation();fRep(${i},'${esc(nm).replace(/'/g,"\\'")}')">${chip(nm)}</span>`).join("")}</div>`).join("")}</div>
+ </div>`}
+
+/* ---------- 종이 쪽지 인쇄 ---------- */
+const DKEY="classStock.draft";
+function saveDraft(){try{localStorage.setItem(DKEY,JSON.stringify(cfg))}catch(e){}}
+function planOk(c){return c.plan&&c.plan.R===c.rounds}
+function makePlan(){const deck=shuffle(CARDS.map((_,i)=>i)),dice={};
+ for(let r=1;r<=cfg.rounds;r++)dice[r]=(cfg.dice&&cfg.dice[r])||d6();
+ cfg.plan={R:cfg.rounds,deck,dice,at:Date.now()};saveDraft()}
+function planRound(c,r){const k=CARDS[c.plan.deck[(r-1)%c.plan.deck.length]],idx=DEF_STOCKS.findIndex(s=>s.id===k.t),st=c.stocks[idx],f=c.plan.dice[r];
+ const o=k.o.find(o=>o[0].includes(f)),m=c.dbl!==false&&r===c.rounds?2:1;
+ const others=shuffle([1,2,3,4,5,6].filter(x=>x!==f)).slice(0,3);
+ return {k,st,f,o,m,l1:others.map(x=>`이번 주사위는 ${x}${NJ[x]} 아니다`),l2:`${jo(st.name.trim()||"회사","은","는")} 이번에 ${o[1]>0?"오른다":o[1]<0?"내린다":"그대로다"}`}}
+function printNotes(remake){if(remake||!planOk(cfg))makePlan();const c=cfg,R=c.rounds;
+ const rows=[];for(let r=1;r<=R;r++)rows.push(planRound(c,r));
+ const cardH=(r,lv,t)=>`<div class="pc"><div class="pct">🔑 정보 쪽지 <b>${r}라운드</b> · ${lv}단계</div><div class="pcx">${esc(t)}</div><div class="pcf">✂ 접어서 건네주세요</div></div>`;
+ let cards=[];rows.forEach((x,i)=>{x.l1.forEach(t=>cards.push(cardH(i+1,1,t)));cards.push(cardH(i+1,2,x.l2))});
+ const pages=[];for(let i=0;i<cards.length;i+=8)pages.push(`<div class="pp2">${cards.slice(i,i+8).join("")}</div>`);
+ const sheet=`<div class="pp2 sheetp"><h1>🔒 선생님 정답표 · ${esc(c.cls)} 증권거래소</h1><p>이 순서대로 게임이 진행돼요. 학생에게 보이지 않게 보관하세요. (만든 시각 ${new Date(c.plan.at).toLocaleString("ko-KR")})</p>
+  <table><tr><th>라운드</th><th>속보 (회사)</th><th>주사위</th><th>결과</th><th>1단계 쪽지</th><th>2단계 쪽지</th></tr>
+  ${rows.map((x,i)=>`<tr><td>${i+1}${x.m>1?" 🔥":""}</td><td>${esc(x.k.h.replace("{s}",x.st.name).replace(/\n/g," "))}<br><small>${esc(x.st.ic+" "+x.st.name)}</small></td><td class="big">${x.f}</td><td>${esc(x.o[2])} ${pct(x.o[1]*x.m,0)}</td><td>${x.l1.map(esc).join("<br>")}</td><td>${esc(x.l2)}</td></tr>`).join("")}</table>
+  <p>쪽지는 라운드마다 1단계 3장, 2단계 1장이에요. 남은 쪽지는 다음 라운드에 쓰지 마세요(라운드마다 내용이 달라요).</p></div>`;
+ let el=$("#print");if(!el){el=document.createElement("div");el.id="print";document.body.appendChild(el)}
+ el.innerHTML=sheet+pages.join("");document.body.classList.add("printing");
+ setTimeout(()=>{window.print();},300)}
+addEventListener("afterprint",()=>document.body.classList.remove("printing"));
+
+/* ---------- 모둠 패드 화면 ---------- */
+const P={code:"",team:-1,dev:"",st:null,notes:[],v:null,rx:0,sNow:0,sel:null,qty:1,pend:[],busy:false,fail:0,seenNotes:0,open:{},tick:null,timer:null};
+function padMain(){
+ document.body.classList.add("padmode");$("#stage").remove();
+ const d=document.createElement("div");d.id="pad";document.body.appendChild(d);
+ P.code=QS.get("join");P.dev=localStorage.getItem("classStock.dev")||rid(10);localStorage.setItem("classStock.dev",P.dev);
+ const sv=localStorage.getItem("classStock.pad."+P.code);if(sv!=null)P.team=+sv;
+ try{P.pend=JSON.parse(localStorage.getItem("classStock.pend."+P.code))||[]}catch(e){P.pend=[]}
+ if(!apiUrl()){d.innerHTML=`<div class="pwrap"><div class="pcard">서버 주소가 없어요. 칠판의 QR을 다시 찍어 주세요.</div></div>`;return}
+ padRender();pull();P.timer=setInterval(()=>{const f=P.st&&P.st.phase==="trade"?1:2;if(Date.now()-P.rx>=f*1200)pull()},400);
+ P.tick=setInterval(padClock,250)}
+async function pull(){if(P.busy)return;P.busy=true;
+ try{const r=await call({a:"pull",code:P.code,team:P.team,dev:P.dev,v:P.v});P.rx=Date.now();
+  if(r.err==="nogame"){P.st=null;P.gone=1;padRender();return}
+  if(r.ok){P.fail=0;P.sNow=r.now;let ch=false;
+   if(r.st){P.st=r.st;P.v=r.st.v;ch=true}
+   if(r.taken&&P.team>=0){P.takenMsg=`${P.st.teams[P.team]?P.st.teams[P.team].name:"그 모둠"}은 다른 패드가 이미 쓰고 있어요. 우리 모둠이 맞다면 선생님께 '풀기'를 부탁하세요.`;P.team=-1;localStorage.removeItem("classStock.pad."+P.code);ch=true}
+   if(r.notes&&JSON.stringify(r.notes)!==JSON.stringify(P.notes)){if(r.notes.length>P.notes.length&&P.team>=0)P.flash=1;P.notes=r.notes;ch=true}
+   if(P.st&&P.team>=P.st.teams.length){P.team=-1;ch=true}
+   if(ch)padRender();else padClock()}}
+ catch(e){P.fail++;padClock()}finally{P.busy=false}}
+function pLeft(){const s=P.st;if(!s||!s.tEnd)return null;const sNowEst=P.sNow+(Date.now()-P.rx);return Math.round((s.tEnd-(s.bNow+(sNowEst-s.sAt)))/1000)}
+function padClock(){const el=$("#ptimer");if(el){const l=pLeft();if(l==null)el.textContent="";else{if(l<=0&&!P.zeroed&&P.st&&P.st.phase==="trade"){P.zeroed=true;padRender();return}const a=Math.max(0,l);el.textContent=String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0");el.classList.toggle("over",l<=0)}}
+ const n=$("#pnet");if(n)n.classList.toggle("bad",P.fail>2)}
+function pick(i){if(!confirm(`${jo(P.st.teams[i].name,"이","가")} 맞나요? 한 번 고르면 바꿀 수 없어요.`))return;P.takenMsg="";P.team=i;localStorage.setItem("classStock.pad."+P.code,i);P.v=null;padRender();pull()}
+function pTotal(t,s){return t.cash+Object.entries(t.hold||{}).reduce((a,[id,q])=>a+q*(s.stocks.find(x=>x.id===id)||{p:0}).p,0)}
+function padRender(){const a=document.activeElement,keep={prin:($("#prin")||{}).value,focus:a&&a.id};padDraw();
+ const r=$("#prin");if(r&&keep.prin)r.value=keep.prin;if(keep.focus&&$("#"+keep.focus)){const el=$("#"+keep.focus);el.focus();if(el.value!=null&&el.type!=="number")try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}
+function padDraw(){const d=$("#pad"),s=P.st;
+ if(P.gone){d.innerHTML=`<div class="pwrap"><div class="pcard big">게임이 끝났거나 번호가 바뀌었어요.<br>칠판의 QR을 다시 찍어 주세요.</div></div>`;return}
+ if(!s){d.innerHTML=`<div class="pwrap"><div class="pcard big">칠판과 연결하는 중… <span class="num">${esc(P.code)}</span></div></div>`;return}
+ if(P.team<0){d.innerHTML=`<div class="pwrap"><div class="plogo">${esc(s.cls)} <b>증권거래소</b></div><h2 class="ph">우리 모둠을 고르세요</h2>${P.takenMsg?`<div class="pcard" style="color:var(--up);font-weight:700">${esc(P.takenMsg)}</div>`:""}
+  <div class="pteams">${s.teams.map((t,i)=>`<button class="btn" onclick="pick(${i})" ${s.bound&&s.bound[i]?"disabled":""}>${esc(t.name)}${s.bound&&s.bound[i]?"<small style='display:block;font-size:14px'>사용 중</small>":""}</button>`).join("")}</div>
+  <p class="tip" style="text-align:center;margin-top:12px">한 번 고르면 이 패드는 그 모둠 전용이 돼요. 꼭 우리 모둠을 고르세요!</p></div>`;return}
+ const me=s.teams[P.team],tot=pTotal(me,s),rank=1+s.teams.filter(t=>pTotal(t,s)>tot).length;
+ const ph={news:"속보 · 칠판을 보고 의논하세요",trade:"● 거래 시간",roll:"결과 발표 · 칠판을 보세요",end:"장 마감"}[s.phase];
+ const lft=pLeft(),can=s.phase==="trade"&&(lft==null||lft>0);P.zeroed=lft!=null&&lft<=0;
+ if(P.sel&&!s.stocks.find(x=>x.id===P.sel))P.sel=null;
+ const res=(s.res&&s.res[P.team])||[];P.pend=P.pend.filter(p=>!res.some(r=>r.id===p.id)&&Date.now()-p.at<60000);localStorage.setItem("classStock.pend."+P.code,JSON.stringify(P.pend));
+ const st=P.sel&&s.stocks.find(x=>x.id===P.sel),have=st?(me.hold[st.id]||0):0;
+ const rumUsed=s.rum&&s.rum[P.team];
+ const notesNow=P.notes.filter(n=>n.r===s.round);
+ d.innerHTML=`<header class="phead"><div><div class="pteam">${esc(me.name)}</div><div class="psub">라운드 ${s.round} / ${s.rounds}${s.m>1?" · 🔥 변동 2배":""}</div></div>
+  <div class="pphase ${can?"on":""}">${ph}</div><div class="ptimer num" id="ptimer"></div><span id="pnet" class="pnet" title="연결"></span></header>
+ <div class="pwrap">
+ <div class="pcard wallet"><div><small>현금</small><b class="num">${won(me.cash)}</b></div><div><small>총자산</small><b class="num">${won(tot)}</b></div><div><small>순위</small><b class="num">${rank}<span>/${s.teams.length}</span></b></div></div>
+ ${s.phase==="end"?`<div class="pcard big">최종 ${rank}위! 칠판에서 결과를 보세요 🏁</div>`:""}
+ ${notesNow.length||P.notes.length?`<div class="pcard notes${P.flash?" flash":""}"><h3>🔑 우리 쪽지</h3>${P.notes.slice().reverse().map((n,i)=>{const k=P.notes.length-1-i,op=P.open[k];return `<button class="pnote${n.r===s.round?" now":""}" onpointerdown="this.classList.add('show')" onpointerup="this.classList.remove('show')" onpointerleave="this.classList.remove('show')" onpointercancel="this.classList.remove('show')" oncontextmenu="return false"><span class="tag">${n.r}라운드 · ${n.lv}단계</span><b class="sec">${esc(n.text)}</b><b class="hid">👆 누르고 있으면 보여요</b></button>`}).join("")}<p class="tip">다른 모둠이 못 보게 가리고 보세요.</p></div>`:""}
+ <div class="pcard"><h3>주문 ${can?"":`<span class="lock">${s.phase==="news"?"거래 시작을 기다리는 중":"거래 시간이 끝났어요"}</span>`}</h3><p class="tip">뉴스와 그래프는 칠판에 있어요. 고개를 들어 확인하세요!</p>
+  <div class="plist2">${s.stocks.map(x=>`<button class="prow${P.sel===x.id?" on":""}" onclick="P.sel='${x.id}';P.qty=1;padRender()"><span class="ic">${esc(x.ic)}</span><span class="pn">${esc(x.name)}</span><span class="num pp">${won(x.p)}</span><span class="ph2">${me.hold[x.id]?me.hold[x.id]+"주":"·"}</span></button>`).join("")}</div>
+  ${st?`<div class="order"><div class="oq"><button class="btn" onclick="pq(-10)">−10</button><button class="btn" onclick="pq(-1)">−1</button><input id="pqi" class="num" type="number" inputmode="numeric" min="1" value="${P.qty}" oninput="P.qty=Math.max(1,Math.floor(+this.value||1));osum()"><button class="btn" onclick="pq(1)">+1</button><button class="btn" onclick="pq(10)">+10</button></div>
+   <div class="oq2"><button class="btn ghost" onclick="P.qty=Math.max(1,Math.floor(${me.cash}/${st.p}));padRender()">살 수 있는 만큼 (${Math.floor(me.cash/st.p)})</button><button class="btn ghost" onclick="P.qty=Math.max(1,${have});padRender()">가진 만큼 (${have})</button></div>
+   <div class="osum" id="osum"></div>
+   <div class="oacts"><button class="btn buy" onclick="order(1)" ${can?"":"disabled"}>사기</button><button class="btn sell" onclick="order(-1)" ${can?"":"disabled"}>팔기</button></div></div>`:`<p class="tip" style="text-align:center;margin-top:10px">회사를 누르면 주문할 수 있어요</p>`}
+  ${P.pend.length||res.length?`<div class="pres">${P.pend.map(p=>`<div class="wait">⏳ ${esc(p.label)} · 보내는 중</div>`).join("")}${res.slice().reverse().slice(0,5).map(r=>`<div class="${r.ok?"ok":"err"}">${r.ok?"✓":"✕"} ${esc(r.msg)}</div>`).join("")}</div>`:""}
+ </div>
+ <div class="pcard"><h3>📢 소문 올리기 <span class="lock">라운드마다 1개 · 진짜든 가짜든</span></h3>
+  ${rumUsed?`<p class="tip">이번 라운드 소문은 이미 올렸어요. 칠판 게시판을 보세요.</p>`:s.phase==="roll"||s.phase==="end"?`<p class="tip">다음 라운드에 올릴 수 있어요.</p>`:
+  `<div class="prum"><input id="prin" maxlength="30" placeholder="예) 급식로켓 이번에 대박 난대요"><button class="btn main" onclick="prumor()">올리기</button></div>`}</div>
+ </div>`;
+ P.flash=0;osum();padClock()}
+function pq(d){P.qty=Math.max(1,P.qty+d);padRender()}
+function osum(){const el=$("#osum");if(!el||!P.st)return;const x=P.st.stocks.find(x=>x.id===P.sel);if(!x)return;el.innerHTML=`${esc(x.ic+" "+x.name)} <b class="num">${won(x.p)}</b> × <b class="num">${P.qty}</b>주 = <b class="num">${won(x.p*P.qty)}</b>원`}
+async function order(dir){const s=P.st,x=s.stocks.find(x=>x.id===P.sel),me=s.teams[P.team];if(!x)return;const q=P.qty;
+ if(dir>0&&x.p*q>me.cash){alert(`현금이 모자라요. 최대 ${Math.floor(me.cash/x.p)}주까지 살 수 있어요.`);return}
+ if(dir<0&&q>(me.hold[x.id]||0)){alert(`가진 주식이 ${me.hold[x.id]||0}주뿐이에요.`);return}
+ const id=P.dev.slice(0,5)+Date.now().toString(36);P.pend.push({id,at:Date.now(),label:`${x.name} ${q}주 ${dir>0?"매수":"매도"}`});P.sel=null;padRender();
+ try{const r=await call({a:"order",code:P.code,team:P.team,dev:P.dev,id,s:x.id,q:dir*q,round:s.round});if(r.err==="taken"){P.v=null;pull()}if(!r.ok)throw 0}catch(e){P.pend=P.pend.filter(p=>p.id!==id);alert("주문을 보내지 못했어요. 다시 눌러 주세요.");padRender()}}
+async function prumor(){const el=$("#prin");const v=(el&&el.value||"").trim();if(!v)return;el.disabled=true;
+ const id=P.dev.slice(0,5)+"r"+Date.now().toString(36);P.pend.push({id,at:Date.now(),label:"소문 올리기"});
+ try{const r=await call({a:"rumor",code:P.code,team:P.team,dev:P.dev,id,text:v,round:P.st.round});if(!r.ok)throw 0}catch(e){P.pend=P.pend.filter(p=>p.id!==id);alert("소문을 보내지 못했어요.")}padRender()}
+
+if(QS.get("join"))padMain();
+else{load();if(S)S.draining=false;fit();
+ if(S&&S.phase==="end")endView();else if(S&&S.phase)board(true);else setup();
+ if(S&&S.srv)startNet()}
+
+</script></body></html>
