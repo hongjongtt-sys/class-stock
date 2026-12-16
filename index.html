@@ -279,6 +279,12 @@ footer h3:has(.coach){align-items:center;gap:14px}footer h3:has(.coach)>span:fir
 #mtab{max-height:440px;overflow:auto}
 .penl{color:#7fb3ff;font-weight:700}
 .f.pen{margin-top:10px;flex-wrap:wrap;gap:8px}.penset{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--dim)}.penset input{width:90px;padding:4px 6px;font-size:15px;background:#0a0f0d;color:var(--amber);border:1.5px solid var(--line);border-radius:6px}.penset{margin-top:6px}.penset .u{color:#ff4d4f}.penset .d{color:#3d8bff}
+/* 개인정보 가리기·명단 지우기·순위 기준 */
+.rta.hide{filter:blur(5px)}.rta.hide:focus{filter:blur(5px)}
+.rmx{background:none!important;border:0!important;color:var(--dim)!important;font-size:13px!important;padding:0 6px!important;margin-left:-4px}.rmx:hover{color:#ff4d4f!important}
+.minl{color:var(--amber);font-weight:600}
+.rkb{font-size:18px;color:var(--dim);font-weight:600;margin-left:6px}
+.rich{margin-top:10px;background:#1c1a10;border:1.5px dashed #5a4a1c;border-radius:10px;padding:8px 14px;font-size:18px;color:#f3e2b5}.rich b{color:var(--amber)}.rich small{color:var(--dim);font-size:13px;margin-left:6px}
 </style>
 <script src="config.js"></script>
 </head><body>
@@ -2619,14 +2625,14 @@ const CARDS=[
  {t:"study",h:"정부, 반도체 회사\n지원금 검토",b:"정부가 예산을 따져 보고 있다.",o:[[[1,2,3],30,"지원금 확정"],[[4,5,6],-20,"예산 없음"]]}];
 // 돌발 이벤트
 const EVENTS=[
- {ic:"🏦",h:"기준금리 인하 발표!",b:"모든 회사 +10%",x:"이자가 싸지면 회사는 돈을 빌려 투자를 늘리고, 사람들은 예금 대신 주식을 더 사요.",f:{all:10}},
+ {ic:"🏦",h:"기준금리 인하 발표!",b:"모든 회사 +10%",x:"이자가 싸지면 회사는 투자를 늘리고 사람들은 주식을 더 사는 경우가 많아요. 다만 실제로는 늘 그렇지는 않아요.",f:{all:10}},
  {ic:"📉",h:"경기 침체 우려",b:"모든 회사 −10%",x:"사람들이 돈을 덜 쓰면 회사가 덜 벌 거라고 보고 주식을 팔아요.",f:{all:-10}},
  {ic:"🌪️",h:"시장 폭풍",b:"이번에 오른 회사는 +10% 더, 내린 회사는 −10% 더",x:"값이 움직이면 사람들이 따라 사고팔아서 더 크게 움직이기도 해요.",f:{storm:10}},
  {ic:"💰",h:"배당금 지급",b:"{s} 주식 1주마다 현재 가격의 10%를 현금으로 받아요",x:"배당금은 회사가 번 돈을 주주에게 나눠 주는 돈이에요.",f:{div:10}},
- {ic:"🧾",h:"현금 세금",b:"모든 모둠의 현금 5%를 세금으로 걷어요. 주식은 그대로",x:"게임 규칙이에요. 현금만 쥐고 있어도 비용이 생길 수 있어요.",f:{tax:5}}];
+ {ic:"🧾",h:"현금 세금",b:"모든 모둠의 현금 5%를 세금으로 걷어요. 주식은 그대로",x:"게임용 규칙이에요. 실제로는 현금에 이런 세금이 붙지 않아요.",f:{tax:5}}];
 // 학생용 용어 풀이와 진짜 주식시장과 다른 점
-const GLOSS=[["주식","회사를 잘게 나눈 조각이에요. 주식을 가지면 그 회사의 주인(주주) 중 한 명이 돼요."],["주가","주식 1주의 가격. 회사 소식에 따라 오르내려요."],["매수 · 매도","매수는 사기, 매도는 팔기."],["총자산","현금 + (가진 주식 수 × 지금 주가). 순위는 총자산으로 정해요."],["수익률","(지금 값 − 처음 값) ÷ 처음 값 × 100. 처음보다 몇 % 늘었는지예요."],["기대 수익률","결과마다 (확률 × 수익률)을 모두 더한 값. 여러 번 하면 평균적으로 기대되는 수익률이에요."],["배당금","회사가 번 돈의 일부를 주주에게 나눠 주는 돈."],["기준금리","한국은행이 정하는 이자율의 기준. 내리면 돈 빌리기가 쉬워져 주가가 오르기 쉬워요."],["경기 침체","나라 전체에서 돈을 쓰고 버는 활동이 줄어드는 때."],["수출 · 유가 · 합병","수출=다른 나라에 팔기, 유가=석유 가격, 합병=두 회사가 하나로 합치기."],["분산 투자","여러 회사에 나눠 사서, 한 회사가 망해도 크게 잃지 않게 하는 방법."]];
-const REAL=["진짜 주가는 주사위가 아니라 사려는 사람과 팔려는 사람의 힘겨루기(수요와 공급)로 정해져요.","진짜 뉴스에는 확률표가 없어요. 결과가 어떻게 될지 모르는 채로 판단해요.","우리 게임은 거래 시간에 가격이 멈춰 있고 수수료가 없어요. 진짜 시장은 가격이 계속 바뀌고 수수료·세금이 있어요.","정보 쪽지처럼 남이 모르는 회사 내부 정보로 거래하면 진짜로는 '미공개 정보 이용'이라 불법이에요.","거짓 소문을 퍼뜨려 주가를 움직이는 것도 진짜로는 처벌받아요(시세 조종).","회사와 돈은 모두 가상이에요. 실제 회사와 관계없어요."];
+const GLOSS=[["주식","회사를 잘게 나눈 조각이에요. 주식을 가지면 그 회사의 주인(주주) 중 한 명이 돼요."],["주가","주식 1주의 가격. 회사 소식에 따라 오르내려요."],["매수 · 매도","매수는 주식을 사는 것, 매도는 주식을 파는 것이에요."],["총자산","현금 + (가진 주식 수 × 지금 주가). 순위는 총자산으로 정해요."],["수익률","(지금 값 − 처음 값) ÷ 처음 값 × 100. 처음보다 몇 % 늘었는지예요."],["기대 수익률","결과마다 (확률 × 수익률)을 모두 더한 값. 여러 번 되풀이하면 평균적으로 기대되는 값일 뿐, 이번 한 번의 수익을 보장하지는 않아요."],["배당금","회사가 번 돈의 일부를 주주에게 나눠 주는 돈."],["기준금리","한국은행이 정하는 이자율의 기준. 내리면 돈 빌리기가 쉬워져 주가에 도움이 되는 경우가 많지만, 늘 그렇지는 않아요."],["경기 침체","나라 전체에서 돈을 쓰고 버는 활동이 줄어드는 때."],["수출 · 유가 · 합병","수출=다른 나라에 팔기, 유가=석유 가격, 합병=두 회사가 하나로 합치기."],["분산 투자","여러 회사에 나눠 사서 한 회사 때문에 크게 잃을 위험을 줄이는 방법. 그래도 손실이 날 수는 있어요."]];
+const REAL=["진짜 주가는 주사위가 아니라 사려는 사람과 팔려는 사람의 힘겨루기(수요와 공급)로 정해져요.","진짜 뉴스에는 확률표가 없어요. 결과가 어떻게 될지 모르는 채로 판단해요.","우리 게임은 거래 시간에 가격이 멈춰 있고 수수료가 없어요. 진짜 시장은 가격이 계속 바뀌고 수수료·세금이 있어요.","정보 쪽지처럼 회사 내부의 공개되지 않은 중요한 정보로 거래하면, 진짜로는 '미공개중요정보 이용'으로 자본시장법 위반이에요.","거짓 소문(풍문)을 퍼뜨려 주가를 움직이려는 것도 진짜로는 '부정거래'나 '시세조종'으로 처벌받아요.","마지막 라운드 변동 2배, 현금 세금, 주사위로 정해지는 결과는 모두 게임용 규칙이에요.","회사와 돈은 모두 가상이에요. 실제 회사와 관계없어요."];
 function glossBody(){return `<div class="gl">${GLOSS.map(([k,v])=>`<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join("")}</div><h3 class="sh">진짜 주식시장과 다른 점</h3><ul class="real">${REAL.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`}
 function glossHtml(){return `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" style="width:1100px"><h2>📖 주식 용어 <button class="btn mini x" onclick="closeModal()">닫기</button></h2>${glossBody()}</div></div>`}
 const $=s=>document.querySelector(s);
@@ -2643,7 +2649,7 @@ addEventListener("resize",fit);
 /* ---------- 설정 ---------- */
 let cfg=null;
 function newCfg(){let d=null;try{d=JSON.parse(localStorage.getItem("classStock.draft"))}catch(e){}if(d){freshStocks(d.stocks);return d}
- const p=S&&S.cfg;if(p){const c=JSON.parse(JSON.stringify(p));delete c.plan;freshStocks(c.stocks);return c}return {noteMode:"paper",cls:"우리 반",n:6,teams:["1모둠","2모둠","3모둠","4모둠","5모둠","6모둠","7모둠","8모둠"],cash:60000,rounds:8,sec:120,ev:true,dbl:true,stocks:JSON.parse(JSON.stringify(DEF_STOCKS))}}
+ const p=S&&S.cfg;if(p){const c=JSON.parse(JSON.stringify(p));delete c.plan;freshStocks(c.stocks);return c}return {noteMode:"paper",cls:"우리 반",n:6,teams:["1모둠","2모둠","3모둠","4모둠","5모둠","6모둠","7모둠","8모둠"],cash:60000,rounds:6,sec:90,ev:true,dbl:true,stocks:JSON.parse(JSON.stringify(DEF_STOCKS))}}
 function setup(){
  if(!cfg)cfg=newCfg();saveDraft();
  if(cfg.members&&cfg.members.length!==cfg.n){cfg.members=null;cfg.reps=null}
@@ -2654,21 +2660,24 @@ function setup(){
   <div class="card"><h3>기본</h3>
    <div class="f"><span>반 이름</span><input value="${esc(cfg.cls)}" oninput="cfg.cls=this.value"></div>
    <div class="f"><span>모둠 수</span><div class="seg">${[2,3,4,5,6,7,8].map(n=>`<button class="${cfg.n==n?"on":""}" onclick="cfg.n=${n};setup()">${n}</button>`).join("")}</div></div>
+   <div class="f"><span>수업 시간</span><div class="seg"><button class="${cfg.rounds==6&&cfg.sec==90?"on":""}" onclick="cfg.rounds=6;cfg.sec=90;setup()">45~50분</button><button class="${cfg.rounds==10&&cfg.sec==120?"on":""}" onclick="cfg.rounds=10;cfg.sec=120;setup()">100분(2차시)</button></div><span class="help" style="margin-left:8px">누르면 라운드·거래 시간이 맞춰져요</span></div>
    <div class="f"><span>라운드</span><div class="seg">${[4,6,8,10,12].map(n=>`<button class="${cfg.rounds==n?"on":""}" onclick="cfg.rounds=${n};setup()">${n}</button>`).join("")}</div></div>
    <div class="f"><span>거래 시간</span><div class="seg">${[[60,"1분"],[90,"1분 30초"],[120,"2분"],[180,"3분"]].map(([n,l])=>`<button class="${cfg.sec==n?"on":""}" onclick="cfg.sec=${n};setup()">${l}</button>`).join("")}</div></div>
    <div class="f"><span>돌발 이벤트</span><div class="seg"><button class="${cfg.ev!==false?"on":""}" onclick="cfg.ev=true;setup()">켜기</button><button class="${cfg.ev===false?"on":""}" onclick="cfg.ev=false;setup()">끄기</button></div></div>
    <div class="f"><span>마지막 판</span><div class="seg"><button class="${cfg.dbl!==false?"on":""}" onclick="cfg.dbl=true;setup()">변동 2배</button><button class="${cfg.dbl===false?"on":""}" onclick="cfg.dbl=false;setup()">보통</button></div></div>
+   <div class="f"><span>순위 기준</span><div class="seg"><button class="${cfg.rankBy!=="asset"?"on":""}" onclick="cfg.rankBy='rate';setup()">수익률</button><button class="${cfg.rankBy==="asset"?"on":""}" onclick="cfg.rankBy='asset';setup()">총자산</button></div></div>
+   <div class="f"><span>소문 게시판</span><div class="seg"><button class="${cfg.rum!==false?"on":""}" onclick="cfg.rum=true;setup()">켜기</button><button class="${cfg.rum===false?"on":""}" onclick="cfg.rum=false;setup()">끄기</button></div></div>
    <div class="f"><span>진행 안내</span><div class="seg"><button class="${cfg.coach!==false?"on":""}" onclick="cfg.coach=true;setup()">보이기</button><button class="${cfg.coach===false?"on":""}" onclick="cfg.coach=false;setup()">숨기기</button></div></div>
    <div class="f"><span>시작 자금</span><input class="num" type="number" step="10000" min="10000" value="${cfg.cash}" oninput="cfg.cash=Math.max(10000,+this.value||0)" style="width:180px"> 원</div>
   </div>
   <div class="card" style="margin-top:16px"><h3 style="display:flex;align-items:center">모둠 <button class="btn mini" style="margin-left:auto" onclick="openRoster()">👥 학생 명단으로 편성</button></h3>
-   <div class="tnames">${cfg.teams.slice(0,cfg.n).map((t,i)=>`<div><input value="${esc(t)}" oninput="cfg.teams[${i}]=this.value">${cfg.members?`<div class="memline">👑 ${esc(cfg.reps[i])} 외 ${cfg.members[i].length-1}명${bonOf(cfg,i)||penOf(cfg,i)?` · 시작 <b class="penl">${won(startOf(cfg,i))}원</b>`:""}</div>`:""}</div>`).join("")}</div>
+   <div class="tnames">${cfg.teams.slice(0,cfg.n).map((t,i)=>`<div><input value="${esc(t)}" oninput="cfg.teams[${i}]=this.value">${cfg.members?`<div class="memline">👑 ${esc(cfg.reps[i])} 외 ${cfg.members[i].length-1}명${bonOf(cfg,i)||penOf(cfg,i)?` · 시작 <b class="penl">${won(startOf(cfg,i))}원</b>${rawStart(cfg,i)<minStart(cfg)?`<span class="minl"> (최소 보장)</span>`:""}`:""}</div>`:""}</div>`).join("")}</div>
    ${cfg.members?`<p class="help" style="margin-top:8px">${esc(cfg.rname||"")} 명단으로 편성됨 · <a href="#" onclick="cfg.members=null;setup();return false" style="color:var(--dim)">편성 지우기</a></p>
    ${cfg.dem?`<div class="f pen"><span>상벌점 반영</span><div class="seg"><button class="${penCfg(cfg).on?"on":""}" onclick="penCfg(cfg).on=true;setup()">켜기</button><button class="${penCfg(cfg).on?"":"on"}" onclick="penCfg(cfg).on=false;setup()">끄기</button></div></div>
     ${penCfg(cfg).on?`<div class="penset">상점 1점당 <b class="u">+</b><input class="num" type="number" min="0" step="100" value="${penCfg(cfg).bon}" onchange="penCfg(cfg).bon=Math.max(0,+this.value||0);setup()">원 · 모둠당 최대 <input class="num" type="number" min="0" step="1000" value="${penCfg(cfg).bcap}" onchange="penCfg(cfg).bcap=Math.max(0,+this.value||0);setup()">원</div>
     <div class="penset">벌점 1점당 <b class="d">−</b><input class="num" type="number" min="0" step="100" value="${penCfg(cfg).per}" onchange="penCfg(cfg).per=Math.max(0,+this.value||0);setup()">원 · 모둠당 최대 <input class="num" type="number" min="0" step="1000" value="${penCfg(cfg).cap}" onchange="penCfg(cfg).cap=Math.max(0,+this.value||0);setup()">원</div>
     ${cfg.mer&&cfg.mer.length&&cfg.mer.slice(0,cfg.n).every((m,i)=>bonOf(cfg,i)>=penCfg(cfg).bcap&&penCfg(cfg).bcap>0)?`<p class="msg err" style="margin-top:6px">모든 모둠이 상점 최대치에 걸려서 상점 차이가 안 생겨요. 1점당 금액을 낮추거나 최대치를 올려 보세요.</p>`:""}`:""}
-   <p class="help">모둠원 상점·벌점을 더해 시작 자금에 반영해요. 칠판에는 모둠 금액만 나오고 누구 점수인지는 안 나와요. 수익률은 모둠마다 자기 시작 자금 기준이에요.</p>`:""}`:`<p class="help" style="margin-top:8px">명단 없이 해도 돼요. 명단을 넣으면 상점 많은 학생이 대표가 되고, 나머지를 고르게 나누거나 대표가 뽑아요.</p>`}</div>
+   <p class="help">모둠원 상점·벌점을 더해 시작 자금에 반영해요. 벌점이 많아도 시작 자금은 ${won(minStart(cfg))}원 아래로 내려가지 않아요. 칠판에는 모둠 금액만 나오고 누구 점수인지는 안 나와요. 수익률은 모둠마다 자기 시작 자금 기준이에요.</p>`:""}`:`<p class="help" style="margin-top:8px">명단 없이 해도 돼요. 명단을 넣으면 상점 많은 학생이 대표가 되고, 나머지를 고르게 나누거나 대표가 뽑아요.</p>`}</div>
  </div><div>
   <div class="card"><h3>회사 (주식 6종, 시작 가격 10,000원)</h3><div class="cos">${cfg.stocks.map((s,i)=>`<input class="e" value="${esc(s.ic)}" maxlength="4" oninput="cfg.stocks[${i}].ic=this.value"><input value="${esc(s.name)}" oninput="cfg.stocks[${i}].name=this.value"><input value="${esc(s.sub)}" oninput="cfg.stocks[${i}].sub=this.value">`).join("")}</div></div>
   <div class="card" style="margin-top:16px"><h3>🎲 주사위 미리 정하기 <span class="help" style="font-weight:400">(비워 두면 앱이 무작위로)</span></h3>
@@ -2687,8 +2696,11 @@ function setup(){
 function penCfg(c){const P=c.pen||(c.pen={});const d={on:true,bon:500,bcap:20000,per:300,cap:10000};for(const k in d)if(P[k]==null)P[k]=d[k];return P}
 function bonOf(c,i){const P=penCfg(c);if(!P.on||!c.members||!c.mer)return 0;return Math.min(+P.bcap||0,(c.mer[i]||0)*(+P.bon||0))}
 function penOf(c,i){const P=penCfg(c);if(!P.on||!c.members||!c.dem)return 0;return Math.min(+P.cap||0,(c.dem[i]||0)*(+P.per||0))}
-const startOf=(c,i)=>c.cash+bonOf(c,i)-penOf(c,i);
-const t0=t=>t.start||S.cfg.cash;
+// 시작 자금은 기본 자금의 절반 또는 2만 원 중 큰 값(기본 자금보다는 크지 않게) 아래로 내려가지 않는다
+const minStart=c=>Math.min(c.cash,Math.max(20000,Math.round(c.cash*0.5)));
+const rawStart=(c,i)=>c.cash+bonOf(c,i)-penOf(c,i);
+const startOf=(c,i)=>Math.max(minStart(c),rawStart(c,i));
+const t0=t=>t.start>0?t.start:(S.cfg.cash||1);
 function start(){
  if(S&&S.phase&&S.phase!=="end"&&!confirm("진행 중인 게임을 지우고 새로 시작할까요?"))return;
  const st=cfg.stocks.map(s=>({...s,name:s.name.trim()||"회사"}));
@@ -2711,7 +2723,9 @@ function resume(){if(cfg&&S)S.cfg.coach=cfg.coach;cfg=null;save();board(true)}
 /* ---------- 계산 ---------- */
 const stockOf=id=>S.stocks.find(s=>s.id===id);
 const total=t=>t.cash+Object.entries(t.hold).reduce((a,[id,q])=>a+q*S.price[id],0);
-const ranked=()=>{const R=S.teams.map((t,i)=>({t,i,v:total(t)})).sort((a,b)=>b.v-a.v||a.i-b.i);R.forEach((x,k)=>x.rk=k&&x.v===R[k-1].v?R[k-1].rk:k+1);return R};
+const byRate=()=>S&&S.cfg.rankBy!=="asset";
+const rankLabel=()=>byRate()?"수익률 기준":"총자산 기준";
+const ranked=()=>{const R=S.teams.map((t,i)=>{const v=total(t);return {t,i,v,s:byRate()?Math.round(v/t0(t)*1e6):v}}).sort((a,b)=>b.s-a.s||a.i-b.i);R.forEach((x,k)=>x.rk=k&&x.s===R[k-1].s?R[k-1].rk:k+1);return R};
 const coRank=(R,x)=>R.filter(y=>y.rk===x.rk).length>1;
 function card(){const c=CARDS[S.card];const idx=DEF_STOCKS.findIndex(s=>s.id===c.t);const st=S.stocks[idx];return {...c,st}}
 const mult=()=>S.cfg.dbl!==false&&S.round===S.cfg.rounds?2:1;
@@ -2735,7 +2749,7 @@ function board(enter){
  if(ph==="trade")ctrl=`<button class="btn main" onclick="closeTrade()">거래 마감 · 주사위로</button>`;
  if(ph==="roll"&&!S.roll)ctrl=S.draining?`<button class="btn main" disabled>📲 마감 전에 온 주문 정리 중…</button>`:`<button class="btn main" onclick="rollDie()">🎲 주사위 공개</button>`;
  if(ph==="roll"&&S.roll)ctrl=`<button class="btn main" onclick="next()">${S.round>=S.cfg.rounds?"최종 순위 보기 🏁":"다음 라운드 ▶"}</button>`;
- const canTrade=ph==="trade",canAct=ph==="trade"||ph==="news";
+ const canTrade=tradeOpen(),canAct=ph==="trade"||ph==="news";
  const notesNow=S.notes.filter(n=>n.r===S.round);
  const keyCnt=i=>notesNow.filter(n=>n.team===i).length;
  const lastRum=rum.slice(-2).reverse();
@@ -2745,8 +2759,8 @@ function board(enter){
   <span id="netst" class="netst">${netLabel()}</span><button class="btn mini ghost" onclick="ui.modal='qr';board()">📲 QR</button><button class="btn mini ghost" onclick="ui.modal='gloss';board()">📖 용어</button><button class="btn mini ghost" onclick="openHold()">보유 현황</button><button class="btn mini ghost" onclick="toSetup()">설정</button></div></header>
  <div class="tape"><div class="in">${tape}${tape}${tape}</div></div>
  <main><div><div class="list">${S.stocks.map(s=>{const ch=S.chg[s.id],k=kOf(ch);return `<div class="st${s.id===c.st.id?" hot":""}" id="row-${s.id}"><div class="ic">${esc(s.ic)}</div><div class="nm">${esc(s.name)}<small>${esc(s.sub)}</small></div><div class="pr num">${won(S.price[s.id])}</div><div class="ch num ${k}">${arrow(ch)} ${Math.abs(ch).toFixed(1)}%</div>${spark(S.hist[s.id],k)}</div>`}).join("")}</div>
-  <div class="rumbar"><div class="rlist">${lastRum.length?lastRum.map(x=>`<div><b>📢 ${esc(S.teams[x.team].name)}</b> "${esc(x.text)}" <button class="rdel" title="이 소문 지우기" onclick="delRumor(${S.rumors.indexOf(x)})">✕</button></div>`).join(""):`<div class="empty">소문 게시판 · 아직 올라온 소문이 없어요</div>`}</div>
-  ${canAct?`<button class="btn key" onclick="openNote()">🔑 정보 쪽지 주기</button><button class="btn" onclick="openRumor()">📢 소문 올리기</button>`:""}</div></div>
+  <div class="rumbar"><div class="rlist">${lastRum.length?lastRum.map(x=>`<div><b>📢 ${esc(S.teams[x.team].name)}</b> "${esc(x.text)}" <button class="rdel" title="이 소문 지우기" onclick="delRumor(${S.rumors.indexOf(x)})">✕</button></div>`).join(""):`<div class="empty">${S.cfg.rum===false?"소문 게시판 꺼짐":"소문 게시판 · 아직 올라온 소문이 없어요"}</div>`}</div>
+  ${canAct?`<button class="btn key" onclick="openNote()">🔑 정보 쪽지 주기</button>${S.cfg.rum!==false?`<button class="btn" onclick="openRumor()">📢 소문 올리기</button>`:""}`:""}</div></div>
  <aside><div class="news${enter?" enter":""}"><span class="kick">속보</span><span class="stamp">${S.round}라운드</span>
   <h2>${esc(c.h.replace("{s}",c.st.name)).replace(/\n/g,"<br>")}</h2><p>${esc(c.b)} <b>${esc(c.st.ic+" "+c.st.name)}</b>의 주사위는 이미 굴려져 있다.${m>1?" <b style='color:#c9302c'>마지막 라운드라 변동이 2배!</b>":""}</p>
   <div class="dice">${[1,2,3,4,5,6].map(f=>`<div class="die ${dieCls(f)}${S.roll?(f===S.roll?" hit":" dim"):""}">${S.roll||ph!=="roll"?f:f}</div>`).join("")}</div>
@@ -2754,8 +2768,8 @@ function board(enter){
   ${S.roll&&notesNow.length?`<div class="q">🔑 이번 라운드 쪽지: ${notesNow.map(n=>`${esc(S.teams[n.team].name)} "${esc(n.text)}"`).join(" · ")}</div>`:
   `<div class="q">모둠 질문: ${esc(c.st.name)} 1주를 사면 기대되는 수익률은?${S.ans?`<span class="ans">${evText(c)}</span>`:""}</div>`}
  </div>
- <div class="ctrl">${ctrl}<div class="row"><button class="btn" onclick="toggleAns()">${S.ans?"풀이 숨기기":"기대 수익률 풀이"}</button><button class="btn" onclick="undo()" ${S.log.length&&S.log[S.log.length-1].r===S.round&&canTrade?"":"disabled"}>마지막 거래 취소</button></div></div></aside></main>
- <footer><h3><span>모둠 순위 · 총자산 (현금 + 주식)</span>${coachHtml()||`<span>${canTrade?"모둠 칸을 누르면 사고팔기":ph==="news"?"거래 시작을 누르면 사고팔 수 있어요":"거래가 마감됐습니다"}</span>`}</h3>
+ <div class="ctrl">${ctrl}<div class="row"><button class="btn" onclick="toggleAns()">${S.ans?"풀이 숨기기":"기대 수익률 풀이"}</button><button class="btn" onclick="undo()" ${undoOk()?"":"disabled"}>마지막 거래 취소</button></div></div></aside></main>
+ <footer><h3><span>모둠 순위 · ${byRate()?"수익률 기준":"총자산(현금 + 주식) 기준"}</span>${coachHtml()||`<span>${canTrade?"모둠 칸을 누르면 사고팔기":ph==="news"?"거래 시작을 누르면 사고팔 수 있어요":"거래가 마감됐습니다"}</span>`}</h3>
  <div class="teams${S.teams.length>6?" many":""}" style="grid-template-columns:repeat(${Math.min(S.teams.length,8)},minmax(0,1fr))">${R.map((x,i)=>{const r=(x.v/t0(x.t)-1)*100;const pv=S.roll&&S.rankPrev?S.rankPrev[x.i]:null;const mv=pv==null?0:pv-x.rk;const k=keyCnt(x.i);
   return `<button class="tm${x.rk>1?"":" first"}${canTrade?" can":""}" ${canTrade?`onclick="openTrade(${x.i})"`:""}><div style="display:flex;align-items:center"><span class="r">${x.rk}</span>${padOn()?`<span class="pdot${padSeen(x.i)?" on":""}" data-i="${x.i}"></span>`:""}<span class="n">${esc(x.t.name)}${k?` <span class="kb">🔑${k>1?k:""}</span>`:""}${mv?`<span class="mv ${mv>0?"u":"d"}">${mv>0?"▲":"▼"}${Math.abs(mv)}</span>`:""}</span></div><div class="v num">${won(x.v)}<small class="${kOf(r)}">${pct(r)}</small></div></button>`}).join("")}</div></footer>
  ${ui.modal==="trade"?tradeHtml():ui.modal==="hold"?holdHtml():ui.modal==="note"?noteHtml():ui.modal==="rumor"?rumorHtml():ui.modal==="qr"?qrHtml():ui.modal==="gloss"?glossHtml():""}`;
@@ -2814,10 +2828,11 @@ function coach(){const ph=S.phase,last=S.round>=S.cfg.rounds,pad=padOn(),paper=S
  return null}
 function coachHtml(){if(S.cfg.coach===false)return "";const c=coach();if(!c)return "";
  return `<span class="coach"><span class="cst">${["속보","거래","주사위","결과"].map((n,i)=>`<span class="${i+1===c[0]?"on":i+1<c[0]?"done":""}">${i+1} ${n}</span>`).join("")}</span><span class="ctx">${c[2]}</span><button class="cx" title="진행 안내 숨기기 (설정에서 다시 켜기)" onclick="S.cfg.coach=false;save();board()">✕</button></span>`}
+let zeroAt=0;
 function runTimer(){clearInterval(tick);if(S.phase!=="trade")return;
  const f=()=>{const el=$("#timer");if(!el)return;const left=Math.ceil((S.tEnd-Date.now())/1000);const a=Math.max(0,left);
   el.querySelector(".num").textContent=String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0");
-  el.classList.toggle("over",left<=0);if(left<=0)el.firstChild.textContent="거래 마감! ";};
+  el.classList.toggle("over",left<=0);if(left<=0){el.firstChild.textContent="거래 마감! ";if(S.phase==="trade"&&zeroAt!==S.tEnd&&Date.now()>S.tEnd+800){zeroAt=S.tEnd;if(!rolling&&!$("#evov"))board()}}};
  f();tick=setInterval(f,250)}
 function beginTrade(){S.phase="trade";S.closeAt=0;S.tEnd=Date.now()+S.cfg.sec*1000;save();board()}
 async function closeTrade(){if(S.phase!=="trade")return;S.closeAt=Math.min(Date.now(),S.tEnd);S.phase="roll";S.roll=null;ui.modal=null;
@@ -2882,7 +2897,7 @@ function tradeHtml(){const t=S.teams[ui.team],sid=ui.stock,p=S.price[sid],have=t
   <button class="btn ghost" onclick="ui.qty=Math.max(1,Math.floor(${t.cash}/${p}));board()">살 수 있는 만큼</button>
   <button class="btn ghost" onclick="ui.qty=Math.max(1,${have});board()">가진 만큼</button></div>
  <div class="sum" id="sum"></div>
- <div class="acts"><button class="btn buy" onclick="trade(1)">사기 (매수)</button><button class="btn sell" onclick="trade(-1)">팔기 (매도)</button></div>
+ <div class="acts"><button class="btn buy" onclick="trade(1)" ${tradeOpen()?"":"disabled"}>사기 (매수)</button><button class="btn sell" onclick="trade(-1)" ${tradeOpen()?"":"disabled"}>팔기 (매도)</button></div>${tradeOpen()?"":`<div class="msg err">거래 시간이 끝났어요.</div>`}
  <div class="msg ${ui.msgk}">${esc(ui.msg)}</div>
  <div class="tlog">${mine.length?"이번 라운드 거래: "+mine.map(l=>`<span class="${l.q>0?"u":"d"}">${esc(stockOf(l.s).name)} ${Math.abs(l.q)}주 ${l.q>0?"매수":"매도"}</span>`).join(" · "):"이번 라운드 거래 없음"}</div>
  </div></div>`}
@@ -2890,13 +2905,17 @@ function setQ(d){ui.qty=Math.max(1,ui.qty+d);board()}
 function sumUpd(){const el=$("#sum");if(!el)return;const p=S.price[ui.stock];el.innerHTML=`${esc(stockOf(ui.stock).name)} <b class="num">${won(p)}</b>원 × <b class="num">${ui.qty}</b>주 = <b class="num">${won(p*ui.qty)}</b>원`}
 function trade(dir){const t=S.teams[ui.team],sid=ui.stock,p=S.price[sid],q=ui.qty,have=t.hold[sid]||0;
  if(S.phase!=="trade"){ui.msg="거래 시간이 아니에요.";ui.msgk="err";return board()}
- if(padOn()&&Date.now()>Math.min(S.tEnd,S.closeAt||Infinity)+800){ui.msg="거래 시간이 끝났어요. 패드 주문과 같은 규칙이에요.";ui.msgk="err";return board()}
+ if(!tradeOpen()){ui.msg="거래 시간이 끝났어요. 마감 뒤에는 사고팔 수 없어요.";ui.msgk="err";return board()}
  if(dir>0&&p*q>t.cash){ui.msg=`현금이 모자라요. 최대 ${Math.floor(t.cash/p)}주까지 살 수 있어요.`;ui.msgk="err";return board()}
  if(dir<0&&q>have){ui.msg=`가진 주식이 ${have}주뿐이에요.`;ui.msgk="err";return board()}
  t.cash-=dir*p*q;t.hold[sid]=have+dir*q;if(!t.hold[sid])delete t.hold[sid];
  S.log.push({r:S.round,team:ui.team,s:sid,q:dir*q,p});save();
  ui.msg=`${stockOf(sid).name} ${q}주 ${dir>0?"샀어요":"팔았어요"}.`;ui.msgk="ok";board()}
-function undo(){const l=S.log[S.log.length-1];if(!l||l.r!==S.round)return;
+// 거래 시간: 거래 단계이고 타이머 0초(또는 마감 버튼) 전. 패드가 있든 없든 같은 규칙.
+function tradeOpen(){return S.phase==="trade"&&Date.now()<=Math.min(S.tEnd,S.closeAt||Infinity)+800}
+// 마지막 거래 취소: 주사위를 공개하기 전까지(잘못 입력한 것 바로잡기용)
+function undoOk(){const l=S.log[S.log.length-1];return !!l&&l.r===S.round&&(S.phase==="trade"||S.phase==="roll"&&!S.roll&&!S.draining)}
+function undo(){const l=S.log[S.log.length-1];if(!undoOk())return;
  const t=S.teams[l.team];if(!confirm(`${t.name}의 '${stockOf(l.s).name} ${Math.abs(l.q)}주 ${l.q>0?"매수":"매도"}'를 취소할까요?`))return;
  t.cash+=l.q*l.p;t.hold[l.s]=(t.hold[l.s]||0)-l.q;if(!t.hold[l.s])delete t.hold[l.s];S.log.pop();if(l.pad&&typeof addRes==="function")addRes(l.team,"u"+Date.now(),0,`선생님이 ‘${stockOf(l.s).name} ${Math.abs(l.q)}주 ${l.q>0?"매수":"매도"}’를 취소했어요`);save();toast("거래를 취소했어요");board()}
 function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;$("#stage").appendChild(d);setTimeout(()=>d.remove(),1600)}
@@ -2913,9 +2932,10 @@ function endView(){clearInterval(tick);const R=ranked();
  const best=S.stocks.map(s=>({s,r:(S.price[s.id]/s.p-1)*100})).sort((a,b)=>b.r-a.r);
  $("#stage").innerHTML=`<header><div class="logo">${esc(S.cfg.cls)} <b>증권거래소</b></div><span class="chip on">장 마감 · ${S.cfg.rounds}라운드 끝</span>
  <div class="hright"><button class="btn mini main" onclick="ui.modal='merit';endView()">🏅 상점 표</button><button class="btn mini ghost" onclick="openHoldEnd()">보유 현황</button><button class="btn mini" onclick="toSetup()">새 게임</button></div></header>
- <div class="endv" style="display:grid;grid-template-columns:1fr 380px;gap:40px"><div><h1>최종 순위 <b>🏁</b></h1>
+ <div class="endv" style="display:grid;grid-template-columns:1fr 380px;gap:40px"><div><h1>최종 순위 <b>🏁</b> <small class="rkb">${rankLabel()}</small></h1>${byRate()?richHtml(R):""}
  <div class="pod${R.length>5?" many":""}">${R.map((x,i)=>{const r=(x.v/t0(x.t)-1)*100;return `<div class="tm${x.rk>1?"":" first"}"><div style="display:flex;align-items:center"><span class="r">${x.rk}</span><span class="n">${x.rk===1?"👑 ":""}${esc(x.t.name)}${coRank(R,x)?` <small class="co">공동 ${x.rk}위</small>`:""}</span></div><div class="v num">${won(x.v)}원 <small class="${kOf(r)}">${pct(r)}</small></div></div>`}).join("")}</div></div>
  <div><h3 style="color:var(--dim);font-size:18px;margin:14px 0 12px">회사별 성적 (시작 10,000원)</h3><div class="list">${best.map(({s,r})=>`<div class="st" style="grid-template-columns:46px 1fr 110px;height:58px"><div class="ic" style="width:40px;height:40px">${esc(s.ic)}</div><div class="nm" style="font-size:19px">${esc(s.name)}</div><div class="ch num ${kOf(r)}">${pct(r)}</div></div>`).join("")}</div></div></div>${ui.modal==="hold"?holdHtml():ui.modal==="merit"?meritHtml():""}`}
+function richHtml(R){const mx=Math.max(...R.map(x=>x.v));const top=R.filter(x=>x.v===mx);return `<div class="rich">💰 자산이 가장 많은 모둠 <b>${top.map(x=>esc(x.t.name)).join(", ")}</b> <span class="num">${won(mx)}원</span> <small>(시작 자금이 달라 순위와는 따로 보여 줘요)</small></div>`}
 function openHoldEnd(){ui.modal="hold";endView()}
 /* ---------- 상점 표: 참여 점수 + 순위 보너스 (공동 순위는 같은 점수) ---------- */
 function ptsCfg(){return S.cfg.pts||(S.cfg.pts={base:1,b:[2,1,1]})}
@@ -3024,7 +3044,7 @@ async function openServer(){
 function pubState(){return {v:S.v,cls:S.cfg.cls,round:S.round,rounds:S.cfg.rounds,phase:S.phase,tEnd:S.phase==="trade"?S.tEnd:0,bNow:Date.now(),m:mult(),
  stocks:S.stocks.map(s=>({id:s.id,ic:s.ic,name:s.name,p:S.price[s.id],c:Math.round((S.chg[s.id]||0)*10)/10})),
  teams:S.teams.map(t=>({name:t.name,cash:t.cash,hold:t.hold})),res:S.res||{},
- bound:NET.bound,rum:Object.fromEntries((S.rumors||[]).filter(x=>x.r===S.round).map(x=>[x.team,1]))}}
+ rumOff:S.cfg.rum===false?1:0,rankBy:S.cfg.rankBy==="asset"?"asset":"rate",starts:S.teams.map(t=>t0(t)),bound:NET.bound,rum:Object.fromEntries((S.rumors||[]).filter(x=>x.r===S.round).map(x=>[x.team,1]))}}
 function startNet(){clearInterval(NET.timer);if(!padOn())return;NET.timer=setInterval(netTick,1500);netTick()}
 async function netTick(){if(NET.busy||!padOn())return;NET.busy=true;
  try{const q={a:"push",code:S.srv.code,key:S.srv.key,nTeams:S.teams.length};
@@ -3067,6 +3087,7 @@ function inbox(items){let changed=false;
    toast(`📲 ${t.name}: ${s.name} ${q}주 ${dir>0?"매수":"매도"}`)}
   else if(it.k==="rumor"){
    if(it.round&&it.round!==S.round){addRes(it.team,it.id,0,"라운드가 바뀌어서 올리지 않았어요");continue}
+   if(S.cfg.rum===false){addRes(it.team,it.id,0,"이번 게임은 소문 게시판이 꺼져 있어요");continue}
    if(badWord(it.text)){addRes(it.team,it.id,0,"올릴 수 없는 말이 들어 있어 소문을 올리지 않았어요");continue}
    if((S.rumors||[]).some(x=>x.r===S.round&&x.team===it.team)){addRes(it.team,it.id,0,"이번 라운드 소문은 이미 올렸어요");continue}
    if(S.phase==="roll"||S.phase==="end"){addRes(it.team,it.id,0,"지금은 소문을 올릴 수 없어요");continue}
@@ -3119,22 +3140,27 @@ function rosterHtml(){const saved=Object.keys(rosters());const pv=ui.rprev;
  return `<div class="modal"><div class="sheet" style="width:1100px"><h2>👥 학생 명단 <span class="cash">상점·벌점으로 대표를 정해요</span><button class="btn mini x" onclick="ui.modal=null;setup()">닫기</button></h2>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px"><div>
   <div class="f"><span>반 이름</span><input id="rname" value="${esc(cfg.rname||cfg.cls)}"></div>
-  ${saved.length?`<div class="f"><span>저장된 반</span><div class="seg">${saved.map(n=>`<button onclick="useRoster('${esc(n).replace(/'/g,"\\'")}')">${esc(n)}</button>`).join("")}</div></div>`:""}
+  ${saved.length?`<div class="f"><span>저장된 반</span><div class="seg">${saved.map(n=>`<button onclick="useRoster('${esc(n).replace(/'/g,"\\'")}')">${esc(n)}</button><button class="rmx" title="이 반 명단 지우기" onclick="delRoster('${esc(n).replace(/'/g,"\\'")}')">✕</button>`).join("")}</div></div>`:""}
   <label class="btn" style="display:inline-flex;align-items:center;gap:8px">📄 엑셀 파일 고르기<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="rFile(this.files[0])"></label>
   <p class="help" style="margin:10px 0 6px">또는 엑셀·PDF·한글 표를 복사해서 붙여 넣으세요. 한 줄에 한 명, <b>이름 상점 벌점</b> 순서. 머리줄(이름·상점·벌점)이 있으면 그 순서를 따라요.</p>
-  <textarea id="rtext" class="rta" placeholder="1 김하늘 12 3&#10;2 이바다 8 0&#10;3 박구름 5 6" oninput="ui.rtext=this.value;rParse()">${esc(ui.rtext)}</textarea>
-  <div style="display:flex;gap:10px;margin-top:10px"><button class="btn" onclick="ui.rswap=!ui.rswap;rParse()">⇄ 상점·벌점 칸 바꾸기</button></div>
+  <textarea id="rtext" class="rta${ui.pv?"":" hide"}" placeholder="1 김하늘 12 3&#10;2 이바다 8 0&#10;3 박구름 5 6" oninput="ui.rtext=this.value;rParse()">${esc(ui.rtext)}</textarea>
+  <div style="display:flex;gap:10px;margin-top:10px"><button class="btn" onclick="ui.rswap=!ui.rswap;rParse()">⇄ 상점·벌점 칸 바꾸기</button><button class="btn ghost" onclick="ui.pv=!ui.pv;setup()">${ui.pv?"🙈 점수 가리기":"👁 점수 보기"}</button></div>
+  <p class="help" style="margin-top:6px">⚠ 프로젝터에 띄운 상태라면 점수를 가린 채로 진행하세요. 학생 패드에는 이름·점수가 전달되지 않아요.</p>
  </div><div><h3 class="sh" style="margin-top:0">읽은 결과 ${pv?`<b style="color:var(--amber)">${pv.list.length}명</b>`:""}</h3>
-  <div class="rprev">${pv&&pv.list.length?`<table><tr><th>번호</th><th>이름</th><th>상점</th><th>벌점</th></tr>${sortStu(pv.list.map((x,i)=>({...x,tie:i}))).map(x=>`<tr><td>${esc(x.no)}</td><td>${esc(x.name)}</td><td class="num">${x.m}</td><td class="num">${x.d}</td></tr>`).join("")}</table>`:`<p class="help">아직 읽은 학생이 없어요.</p>`}</div>
+  <div class="rprev">${pv&&pv.list.length?`<table><tr><th>번호</th><th>이름</th><th>상점</th><th>벌점</th></tr>${dupNote(pv.list)}${sortStu(pv.list.map((x,i)=>({...x,tie:i}))).map(x=>`<tr><td>${esc(x.no)}</td><td>${esc(x.name)}</td><td class="num">${ui.pv?x.m:"•"}</td><td class="num">${ui.pv?x.d:"•"}</td></tr>`).join("")}</table>`:`<p class="help">아직 읽은 학생이 없어요.</p>`}</div>
  </div></div>
  <button class="btn main" style="width:100%;margin-top:16px;font-size:21px;padding:14px" onclick="rSave()" ${pv&&pv.list.length>=cfg.n?"":"disabled"}>이 명단으로 모둠 편성하기 →</button>
  ${pv&&pv.list.length&&pv.list.length<cfg.n?`<p class="msg err">학생 수가 모둠 수(${cfg.n})보다 적어요.</p>`:""}</div></div>`}
 function rParse(){ui.rprev=ui.rtext.trim()?parseText(ui.rtext,ui.rswap):null;const keep=$("#rtext");const pos=keep?keep.selectionStart:0;setup();const t=$("#rtext");if(t){t.focus();t.setSelectionRange(pos,pos)}}
 async function rFile(f){if(!f)return;try{const rows=/\.csv$/i.test(f.name)?(await f.text()).split(/\r?\n/).map(l=>l.split(",")):await readExcel(f);
  ui.rtext=rows.map(r=>r.join("\t")).join("\n");ui.rprev=parseRows(rows,ui.rswap);setup()}catch(e){alert("엑셀 파일을 읽지 못했어요. 내용을 복사해서 붙여 넣어 주세요.")}}
+function delRoster(n){if(!confirm(`저장된 '${n}' 명단을 이 컴퓨터에서 지울까요?`))return;const r=rosters();delete r[n];localStorage.setItem(RKEY,JSON.stringify(r));setup()}
+// 동명이인: 이름 뒤에 번호를 붙여 서로 다른 학생으로 다룬다
+function uniqNames(list){const cnt={};list.forEach(x=>cnt[x.name]=(cnt[x.name]||0)+1);const used=new Set();return list.map((x,i)=>{let nm=x.name;if(cnt[nm]>1){nm=`${x.name}(${x.no||i+1})`;let k=2;while(used.has(nm))nm=`${x.name}(${x.no||i+1}-${k++})`}used.add(nm);return {...x,name:nm}})}
+function dupNote(l){const c={};l.forEach(x=>c[x.name]=(c[x.name]||0)+1);const d=Object.keys(c).filter(k=>c[k]>1);return d.length?`<tr><td colspan="4" style="color:var(--amber);font-size:14px">동명이인 ${d.map(esc).join(", ")} → 이름 뒤에 번호를 붙여 따로 편성해요</td></tr>`:""}
 function useRoster(n){const l=rosters()[n];if(!l)return;cfg.rname=n;ui.rtext=l.map(x=>[x.no,x.name,x.m,x.d].join("\t")).join("\n");ui.rprev={list:l};setup()}
 function rSave(){const n=($("#rname").value||cfg.cls).trim();cfg.rname=n;saveRoster(n,ui.rprev.list);
- F={stu:ui.rprev.list.map((x,i)=>({...x,tie:Math.random()})),n:cfg.n,teams:[],mode:"",turn:0,order:[],sel:null};
+ F={stu:uniqNames(ui.rprev.list).map((x,i)=>({...x,tie:Math.random()})),n:cfg.n,teams:[],mode:"",turn:0,order:[],sel:null};
  const s=sortStu(F.stu);F.teams=Array.from({length:cfg.n},(_,i)=>({rep:s[i].name,mem:[s[i].name]}));
  ui.modal=null;formation()}
 function fRest(){const used=new Set(F.teams.flatMap(t=>t.mem));return sortStu(F.stu.filter(x=>!used.has(x.name)))}
@@ -3147,15 +3173,16 @@ function fClick(name){
  F.sel=F.sel===name?null:name;formation()}
 function fTeam(i){if(!F.sel)return;const nm=F.sel;F.teams.forEach(t=>{t.mem=t.mem.filter(x=>x!==nm);if(t.rep===nm)t.rep=t.mem[0]||""});F.teams[i].mem.push(nm);if(!F.teams[i].rep)F.teams[i].rep=nm;F.sel=null;formation()}
 function fRep(i,nm){F.teams[i].rep=nm;formation()}
-function fDone(){const dd=Object.fromEntries(F.stu.map(x=>[x.name,+x.d||0]));cfg.dem=F.teams.map(t=>t.mem.reduce((a,n)=>a+(dd[n]||0),0));const mm=Object.fromEntries(F.stu.map(x=>[x.name,+x.m||0]));cfg.mer=F.teams.map(t=>t.mem.reduce((a,n)=>a+(mm[n]||0),0));cfg.members=F.teams.map(t=>t.mem.slice());cfg.reps=F.teams.map(t=>t.rep);cfg.teams=cfg.teams.map((x,i)=>i<F.n?x:x);F=null;setup()}
+function fDone(){const placed=F.teams.reduce((a,t)=>a+t.mem.length,0);if(placed!==F.stu.length||new Set(F.teams.flatMap(t=>t.mem)).size!==F.stu.length){alert(`명단 ${F.stu.length}명 중 ${placed}명만 배치됐어요. 남은 학생을 배치해 주세요.`);return}
+ const dd=Object.fromEntries(F.stu.map(x=>[x.name,+x.d||0]));cfg.dem=F.teams.map(t=>t.mem.reduce((a,n)=>a+(dd[n]||0),0));const mm=Object.fromEntries(F.stu.map(x=>[x.name,+x.m||0]));cfg.mer=F.teams.map(t=>t.mem.reduce((a,n)=>a+(mm[n]||0),0));cfg.members=F.teams.map(t=>t.mem.slice());cfg.reps=F.teams.map(t=>t.rep);cfg.teams=cfg.teams.map((x,i)=>i<F.n?x:x);F=null;setup()}
 function formation(){const rest=fRest(),cur=F.mode==="draft"&&F.turn<F.order.length?F.order[F.turn]:-1;const sc=Object.fromEntries(F.stu.map(x=>[x.name,x]));
- const chip=(nm,cls="")=>{const x=sc[nm]||{m:0};return `<button class="chip2 ${cls}${F.sel===nm?" sel":""}" onclick="event.stopPropagation();fClick('${esc(nm).replace(/'/g,"\\'")}')">${esc(nm)}<small>${x.m}</small></button>`};
+ const chip=(nm,cls="")=>{const x=sc[nm]||{m:0};return `<button class="chip2 ${cls}${F.sel===nm?" sel":""}" onclick="event.stopPropagation();fClick('${esc(nm).replace(/'/g,"\\'")}')">${esc(nm)}${ui.pv?`<small>${x.m}</small>`:""}</button>`};
  $("#stage").innerHTML=`<header><div class="logo">${esc(cfg.rname||cfg.cls)} <b>모둠 편성</b></div><span class="chip on">대표 = 상점 많은 순</span>
- <div class="hright"><button class="btn mini" onclick="fAuto()">⚖️ 자동 배치(고르게)</button><button class="btn mini" onclick="fRandom()">🎲 무작위</button><button class="btn mini" onclick="fDraft()">🙋 대표가 뽑기</button><button class="btn mini ghost" onclick="fReset();formation()">처음부터</button><button class="btn mini main" onclick="fDone()" ${rest.length?"disabled":""}>편성 완료</button></div></header>
+ <div class="hright"><button class="btn mini" onclick="fAuto()">⚖️ 자동 배치(고르게)</button><button class="btn mini" onclick="fRandom()">🎲 무작위</button><button class="btn mini" onclick="fDraft()">🙋 대표가 뽑기</button><button class="btn mini ghost" onclick="ui.pv=!ui.pv;formation()">${ui.pv?"🙈 점수 가리기":"👁 점수 보기"}</button><button class="btn mini ghost" onclick="fReset();formation()">처음부터</button><button class="btn mini main" onclick="fDone()" ${rest.length?"disabled":""}>편성 완료</button></div></header>
  <div class="form">
   <div class="fleft"><h3>${F.mode==="draft"?(cur>=0?`🙋 <b>${esc(cfg.teams[cur])}</b> 대표 <b>${esc(F.teams[cur].rep)}</b> 차례! 뽑을 학생을 누르세요`:"뽑기 끝!"):`남은 학생 ${rest.length}명`}</h3>
    <div class="chips">${rest.map(x=>chip(x.name)).join("")||`<p class="help">모두 배치됐어요. 학생을 누른 뒤 다른 모둠을 누르면 옮길 수 있어요.</p>`}</div>
-   <p class="help" style="margin-top:12px">작은 숫자는 상점이에요. 학생을 누르고 모둠 칸을 누르면 그 모둠으로 옮겨요. 모둠 안 학생을 두 번 누르면 대표로 바뀌어요.</p></div>
+   <p class="help" style="margin-top:12px">${ui.pv?"작은 숫자는 상점이에요. ":"점수는 가려져 있어요. "} 학생을 누르고 모둠 칸을 누르면 그 모둠으로 옮겨요. 모둠 안 학생을 두 번 누르면 대표로 바뀌어요.</p></div>
   <div class="fteams" style="grid-template-columns:repeat(${F.n<=4?F.n:Math.ceil(F.n/2)},1fr)">${F.teams.map((t,i)=>`<div class="fteam${cur===i?" turn":""}${F.sel?" can":""}" onclick="fTeam(${i})"><h4>${esc(cfg.teams[i])} <span>${t.mem.length}명</span></h4>
    ${t.mem.map(nm=>nm===t.rep?`<div class="repl">👑 ${chip(nm,"rep")}</div>`:`<span ondblclick="event.stopPropagation();fRep(${i},'${esc(nm).replace(/'/g,"\\'")}')">${chip(nm)}</span>`).join("")}</div>`).join("")}</div>
  </div>`}
@@ -3219,7 +3246,7 @@ function padDraw(){const d=$("#pad"),s=P.st;
  if(P.team<0){d.innerHTML=`<div class="pwrap"><div class="plogo">${esc(s.cls)} <b>증권거래소</b></div><h2 class="ph">우리 모둠을 고르세요</h2>${P.takenMsg?`<div class="pcard" style="color:var(--up);font-weight:700">${esc(P.takenMsg)}</div>`:""}
   <div class="pteams">${s.teams.map((t,i)=>`<button class="btn" onclick="pick(${i})" ${s.bound&&s.bound[i]?"disabled":""}>${esc(t.name)}${s.bound&&s.bound[i]?"<small style='display:block;font-size:14px'>사용 중</small>":""}</button>`).join("")}</div>
   <p class="tip" style="text-align:center;margin-top:12px">한 번 고르면 이 패드는 그 모둠 전용이 돼요. 꼭 우리 모둠을 고르세요!</p></div>`;return}
- const me=s.teams[P.team],tot=pTotal(me,s),rank=1+s.teams.filter(t=>pTotal(t,s)>tot).length;
+ const me=s.teams[P.team],tot=pTotal(me,s),sc=(t,i)=>s.rankBy==="rate"&&s.starts?Math.round(pTotal(t,s)/(s.starts[i]||1)*1e6):pTotal(t,s),my=sc(me,P.team),rank=1+s.teams.filter((t,i)=>sc(t,i)>my).length;
  const ph={news:"속보 · 칠판을 보고 의논하세요",trade:"● 거래 시간",roll:"결과 발표 · 칠판을 보세요",end:"장 마감"}[s.phase];
  const lft=pLeft(),can=s.phase==="trade"&&(lft==null||lft>0);P.zeroed=lft!=null&&lft<=0;
  if(P.sel&&!s.stocks.find(x=>x.id===P.sel))P.sel=null;
@@ -3241,9 +3268,9 @@ function padDraw(){const d=$("#pad"),s=P.st;
    <div class="oacts"><button class="btn buy" onclick="order(1)" ${can?"":"disabled"}>사기</button><button class="btn sell" onclick="order(-1)" ${can?"":"disabled"}>팔기</button></div></div>`:`<p class="tip" style="text-align:center;margin-top:10px">회사를 누르면 주문할 수 있어요</p>`}
   ${P.pend.length||res.length?`<div class="pres">${P.pend.map(p=>`<div class="wait">⏳ ${esc(p.label)} · 보내는 중</div>`).join("")}${res.slice().reverse().slice(0,5).map(r=>`<div class="${r.ok?"ok":"err"}">${r.ok?"✓":"✕"} ${esc(r.msg)}</div>`).join("")}</div>`:""}
  </div>
- <div class="pcard"><h3>📢 소문 올리기 <span class="lock">라운드마다 1개 · 진짜든 가짜든</span></h3>
+ ${s.rumOff?"":`<div class="pcard"><h3>📢 소문 올리기 <span class="lock">라운드마다 1개 · 진짜든 가짜든</span></h3>
   ${rumUsed?`<p class="tip">이번 라운드 소문은 이미 올렸어요. 칠판 게시판을 보세요.</p>`:s.phase==="roll"||s.phase==="end"?`<p class="tip">다음 라운드에 올릴 수 있어요.</p>`:
-  `<div class="prum"><input id="prin" maxlength="30" placeholder="예) 해든푸드 이번에 대박 난대요"><button class="btn main" onclick="prumor()">올리기</button></div>`}<p class="tip" style="margin-top:6px">욕설·친구 이름·놀리는 말은 올라가지 않거나 선생님이 지워요.</p></div>
+  `<div class="prum"><input id="prin" maxlength="30" placeholder="예) 해든푸드 이번에 대박 난대요"><button class="btn main" onclick="prumor()">올리기</button></div>`}<p class="tip" style="margin-top:6px">욕설·친구 이름·놀리는 말은 올라가지 않거나 선생님이 지워요.</p></div>`}
  <details class="pcard pgl" ${P.gl?"open":""} ontoggle="P.gl=this.open"><summary>📖 주식 용어 · 진짜 주식시장과 다른 점</summary>${glossBody()}</details>
  </div>`;
  P.flash=0;osum();padClock()}
