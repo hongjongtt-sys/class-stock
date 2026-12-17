@@ -2593,15 +2593,15 @@ var qrcode = function() {
 
 const KEY="classStock.v1";
 const DEF_STOCKS=[
- {id:"food",ic:"🍜",name:"해든푸드",sub:"식품·라면",p:10000},
- {id:"snack",ic:"🛒",name:"모아마트",sub:"편의점·유통",p:10000},
- {id:"sports",ic:"⚽",name:"다온스포츠",sub:"스포츠·용품",p:10000},
- {id:"study",ic:"💾",name:"누리반도체",sub:"반도체·전자",p:10000},
- {id:"trip",ic:"✈️",name:"푸른항공",sub:"항공·여행",p:10000},
- {id:"fest",ic:"🎤",name:"별빛엔터",sub:"엔터·공연",p:10000}];
+ {id:"food",ic:"🍜",name:"해든푸드",sub:"식품·라면",p:5000},
+ {id:"snack",ic:"🛒",name:"모아마트",sub:"편의점·유통",p:5000},
+ {id:"sports",ic:"⚽",name:"다온스포츠",sub:"스포츠·용품",p:5000},
+ {id:"study",ic:"💾",name:"누리반도체",sub:"반도체·전자",p:5000},
+ {id:"trip",ic:"✈️",name:"푸른항공",sub:"항공·여행",p:5000},
+ {id:"fest",ic:"🎤",name:"별빛엔터",sub:"엔터·공연",p:5000}];
 // 예전 기본 회사 이름 → 새 이름(선생님이 직접 바꾼 이름은 그대로 둠)
 const OLD_STOCKS={"급식로켓":0,"매점에너지":1,"체육대회스포츠":2,"야자조명":3,"수학여행항공":4,"축제엔터":5};
-function freshStocks(list){(list||[]).forEach(x=>{const i=OLD_STOCKS[x.name];if(i!==undefined&&DEF_STOCKS[i].id===x.id){const d=DEF_STOCKS[i];x.name=d.name;x.ic=d.ic;x.sub=d.sub}});return list}
+function freshStocks(list){(list||[]).forEach(x=>{if(x.p===10000)x.p=5000;const i=OLD_STOCKS[x.name];if(i!==undefined&&DEF_STOCKS[i].id===x.id){const d=DEF_STOCKS[i];x.name=d.name;x.ic=d.ic;x.sub=d.sub}});return list}
 // 뉴스 카드: o=[[주사위 눈들, 수익률%, 설명]]
 const CARDS=[
  {t:"food",h:"{s} '마라 라면'\n해외 수출 계약 임박",b:"회사는 \"막바지 협상 중\"이라고만 밝혔다.",o:[[[1,2,3,4],30,"수출 계약 확정"],[[5,6],-24,"계약 무산"]]},
@@ -2679,7 +2679,7 @@ function setup(){
     ${cfg.mer&&cfg.mer.length&&cfg.mer.slice(0,cfg.n).every((m,i)=>bonOf(cfg,i)>=penCfg(cfg).bcap&&penCfg(cfg).bcap>0)?`<p class="msg err" style="margin-top:6px">모든 모둠이 상점 최대치에 걸려서 상점 차이가 안 생겨요. 1점당 금액을 낮추거나 최대치를 올려 보세요.</p>`:""}`:""}
    <p class="help">모둠원 상점·벌점을 더해 시작 자금에 반영해요. 벌점이 많아도 시작 자금은 ${won(minStart(cfg))}원 아래로 내려가지 않아요. 칠판에는 모둠 금액만 나오고 누구 점수인지는 안 나와요. 수익률은 모둠마다 자기 시작 자금 기준이에요.</p>`:""}`:`<p class="help" style="margin-top:8px">명단 없이 해도 돼요. 명단을 넣으면 상점 많은 학생이 대표가 되고, 나머지를 고르게 나누거나 대표가 뽑아요.</p>`}</div>
  </div><div>
-  <div class="card"><h3>회사 (주식 6종, 시작 가격 10,000원)</h3><div class="cos">${cfg.stocks.map((s,i)=>`<input class="e" value="${esc(s.ic)}" maxlength="4" oninput="cfg.stocks[${i}].ic=this.value"><input value="${esc(s.name)}" oninput="cfg.stocks[${i}].name=this.value"><input value="${esc(s.sub)}" oninput="cfg.stocks[${i}].sub=this.value">`).join("")}</div></div>
+  <div class="card"><h3>회사 (주식 6종, 시작 가격 ${won(cfg.stocks[0].p)}원)</h3><div class="cos">${cfg.stocks.map((s,i)=>`<input class="e" value="${esc(s.ic)}" maxlength="4" oninput="cfg.stocks[${i}].ic=this.value"><input value="${esc(s.name)}" oninput="cfg.stocks[${i}].name=this.value"><input value="${esc(s.sub)}" oninput="cfg.stocks[${i}].sub=this.value">`).join("")}</div></div>
   <div class="card" style="margin-top:16px"><h3>🎲 주사위 미리 정하기 <span class="help" style="font-weight:400">(비워 두면 앱이 무작위로)</span></h3>
    <div class="dpre">${Array.from({length:cfg.rounds},(_,i)=>i+1).map(r=>`<div><span>${r}R</span><select onchange="if(this.value)cfg.dice[${r}]=+this.value;else delete cfg.dice[${r}]"><option value="">무작위</option>${[1,2,3,4,5,6].map(f=>`<option ${cfg.dice[r]==f?"selected":""}>${f}</option>`).join("")}</select></div>`).join("")}</div></div>
   <div class="card" style="margin-top:16px"><h3>🔑 정보 쪽지</h3>
@@ -2939,7 +2939,7 @@ function endView(){clearInterval(tick);const R=ranked();
  <div class="hright"><button class="btn mini main" onclick="ui.modal='merit';endView()">🏅 상점 표</button><button class="btn mini ghost" onclick="openHoldEnd()">보유 현황</button><button class="btn mini" onclick="toSetup()">새 게임</button></div></header>
  <div class="endv" style="display:grid;grid-template-columns:1fr 380px;gap:40px"><div><h1>최종 순위 <b>🏁</b> <small class="rkb">${rankLabel()}</small></h1>${byRate()?richHtml(R):""}
  <div class="pod${R.length>5?" many":""}">${R.map((x,i)=>{const r=(x.v/t0(x.t)-1)*100;return `<div class="tm${x.rk>1?"":" first"}"><div style="display:flex;align-items:center"><span class="r">${x.rk}</span><span class="n">${x.rk===1?"👑 ":""}${esc(x.t.name)}${coRank(R,x)?` <small class="co">공동 ${x.rk}위</small>`:""}</span></div><div class="v num">${won(x.v)}원 <small class="${kOf(r)}">${pct(r)}</small></div></div>`}).join("")}</div></div>
- <div><h3 style="color:var(--dim);font-size:18px;margin:14px 0 12px">회사별 성적 (시작 10,000원)</h3><div class="list">${best.map(({s,r})=>`<div class="st" style="grid-template-columns:46px 1fr 110px;height:58px"><div class="ic" style="width:40px;height:40px">${esc(s.ic)}</div><div class="nm" style="font-size:19px">${esc(s.name)}</div><div class="ch num ${kOf(r)}">${pct(r)}</div></div>`).join("")}</div></div></div>${ui.modal==="hold"?holdHtml():ui.modal==="merit"?meritHtml():""}`}
+ <div><h3 style="color:var(--dim);font-size:18px;margin:14px 0 12px">회사별 성적 (시작 ${won(S.stocks[0].p)}원)</h3><div class="list">${best.map(({s,r})=>`<div class="st" style="grid-template-columns:46px 1fr 110px;height:58px"><div class="ic" style="width:40px;height:40px">${esc(s.ic)}</div><div class="nm" style="font-size:19px">${esc(s.name)}</div><div class="ch num ${kOf(r)}">${pct(r)}</div></div>`).join("")}</div></div></div>${ui.modal==="hold"?holdHtml():ui.modal==="merit"?meritHtml():""}`}
 function richHtml(R){const mx=Math.max(...R.map(x=>x.v));const top=R.filter(x=>x.v===mx);return `<div class="rich">💰 자산이 가장 많은 모둠 <b>${top.map(x=>esc(x.t.name)).join(", ")}</b> <span class="num">${won(mx)}원</span> <small>(시작 자금이 달라 순위와는 따로 보여 줘요)</small></div>`}
 function openHoldEnd(){ui.modal="hold";endView()}
 /* ---------- 상점 표: 참여 점수 + 순위 보너스 (공동 순위는 같은 점수) ---------- */
@@ -3201,7 +3201,8 @@ function makePlan(){const deck=shuffle(CARDS.map((_,i)=>i)),dice={};
  cfg.plan={R:cfg.rounds,deck,dice,at:Date.now()};saveDraft()}
 function planRound(c,r){const k=CARDS[c.plan.deck[(r-1)%c.plan.deck.length]],idx=DEF_STOCKS.findIndex(s=>s.id===k.t),st=c.stocks[idx],f=c.plan.dice[r];
  const o=k.o.find(o=>o[0].includes(f)),m=c.dbl!==false&&r===c.rounds?2:1;
- const others=shuffle([1,2,3,4,5,6].filter(x=>x!==f)).slice(0,3);
+ const no=c.plan.no||(c.plan.no={});if(!no[r]||no[r].includes(f)){no[r]=shuffle([1,2,3,4,5,6].filter(x=>x!==f)).slice(0,3);saveDraft()}
+ const others=no[r];
  return {k,st,f,o,m,l1:others.map(x=>`이번 주사위는 ${x}${NJ[x]} 아니다`),l2:`${jo(st.name.trim()||"회사","은","는")} 이번에 ${o[1]>0?"오른다":o[1]<0?"내린다":"그대로다"}`}}
 function printNotes(remake){if(remake||!planOk(cfg))makePlan();const c=cfg,R=c.rounds;
  const rows=[];for(let r=1;r<=R;r++)rows.push(planRound(c,r));
