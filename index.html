@@ -342,6 +342,13 @@ footer h3:has(.coach){align-items:center;gap:14px}footer h3:has(.coach)>span:fir
 .hrow .btn{font-size:15px;padding:8px 6px;min-height:42px}
 .hrow .btn.got{background:var(--sel);border-color:var(--amber);opacity:1;color:var(--amber)}
 .hrow .btn.wait{opacity:.8}
+.oldmsg{margin:12px 28px 0;background:#3a2a12;border:2px solid var(--amber);border-radius:10px;padding:10px 14px;font-size:16px;line-height:1.5;color:var(--rumtx)}
+.oldmsg+.setup{height:640px}
+.tm .v small .yy{font-size:15px}.tm .v small .cum{font-size:12px;opacity:.85}
+.teams.many .v small .yy{font-size:13px}.teams.many .v small .cum{display:none}
+.wallet em.yy{display:block;font-style:normal;font-size:15px;font-weight:700}
+.tm .v small{white-space:nowrap;line-height:1.25}.tm .v small .yy{display:block}.tm .v small .cum{display:block}
+.teams.many .v small .yy{display:inline}
 </style>
 <script src="config.js"></script>
 </head><body>
@@ -2689,9 +2696,10 @@ function newCfg(){let d=null;try{d=JSON.parse(localStorage.getItem("classStock.d
 function setup(){
  if(!cfg)cfg=newCfg();hintCfg(cfg);saveDraft();
  if(cfg.members&&cfg.members.length!==cfg.n){cfg.members=null;cfg.reps=null}
- const going=S&&S.phase&&S.phase!=="end";
+ const going=S&&S.phase&&S.phase!=="end"&&!oldGame();
  $("#stage").innerHTML=`<header><div class="logo">${esc(cfg.cls)} <b>증권거래소</b></div><span class="chip on">게임 준비</span>
  <div class="hright">${going?`<button class="btn main" onclick="resume()">이어하기 (${S.round}라운드)</button>`:""}</div></header>
+ ${oldGame()?`<div class="oldmsg">⚠ 이 컴퓨터에 <b>예전(주사위) 방식</b>으로 하던 게임이 남아 있어요. 새 방식과 맞지 않아 이어 할 수 없어요. 아래 설정을 확인하고 <b>게임 시작</b>을 누르면 새 게임이 시작돼요. 반 이름·모둠·학생 명단은 그대로 남아 있어요.</div>`:""}
  <div class="setup"><div>
   <div class="card"><h3>기본</h3>
    <div class="f"><span>반 이름</span><input value="${esc(cfg.cls)}" oninput="cfg.cls=this.value"></div>
@@ -2699,7 +2707,7 @@ function setup(){
    <div class="f"><span>수업 시간</span><div class="seg"><button class="${cfg.rounds==5&&cfg.sec==90?"on":""}" onclick="cfg.rounds=5;cfg.sec=90;setup()">40분</button><button class="${cfg.rounds==10&&cfg.sec==120?"on":""}" onclick="cfg.rounds=10;cfg.sec=120;setup()">80분(2차시)</button></div><span class="help" style="margin-left:8px">40분=5라운드·1분 30초, 80분=10라운드·2분</span></div>
    <div class="f"><span>라운드</span><div class="seg">${[4,5,6,8,10,12].map(n=>`<button class="${cfg.rounds==n?"on":""}" onclick="cfg.rounds=${n};setup()">${n}</button>`).join("")}</div></div>
    <div class="f"><span>거래 시간</span><div class="seg">${[[60,"1분"],[90,"1분 30초"],[120,"2분"],[180,"3분"]].map(([n,l])=>`<button class="${cfg.sec==n?"on":""}" onclick="cfg.sec=${n};setup()">${l}</button>`).join("")}</div></div>
-   <div class="f"><span>돌발 이벤트</span><div class="seg"><button class="${cfg.ev!==false?"on":""}" onclick="cfg.ev=true;setup()">켜기</button><button class="${cfg.ev===false?"on":""}" onclick="cfg.ev=false;setup()">끄기</button></div></div>
+   <div class="f"><span>돌발 이벤트</span><div class="seg"><button class="${cfg.ev!==false?"on":""}" onclick="cfg.ev=true;setup()">켜기</button><button class="${cfg.ev===false?"on":""}" onclick="cfg.ev=false;setup()">끄기</button></div>${cfg.ev!==false?`<span class="help" style="margin-left:8px">켜면 결산 뒤 이벤트로 주가가 더 움직여 힌트와 달라질 수 있어요</span>`:""}</div>
    <div class="f"><span>마지막 판</span><div class="seg"><button class="${cfg.dbl!==false?"on":""}" onclick="cfg.dbl=true;setup()">변동 2배</button><button class="${cfg.dbl===false?"on":""}" onclick="cfg.dbl=false;setup()">보통</button></div></div>
    <div class="f"><span>순위 기준</span><div class="seg"><button class="${cfg.rankBy!=="asset"?"on":""}" onclick="cfg.rankBy='rate';setup()">수익률</button><button class="${cfg.rankBy==="asset"?"on":""}" onclick="cfg.rankBy='asset';setup()">총자산</button></div></div>
    <div class="f"><span>소문 게시판</span><div class="seg"><button class="${cfg.rum!==false?"on":""}" onclick="cfg.rum=true;setup()">켜기</button><button class="${cfg.rum===false?"on":""}" onclick="cfg.rum=false;setup()">끄기</button></div></div>
@@ -2722,7 +2730,7 @@ function setup(){
    <div class="f"><span>힌트 값</span>1단계 <input class="num" type="number" min="0" max="20" value="${cfg.hint[0]}" onchange="cfg.hint[0]=Math.max(0,Math.round(+this.value)||0);saveDraft()" style="width:70px">점 · 2단계 <input class="num" type="number" min="0" max="20" value="${cfg.hint[1]}" onchange="cfg.hint[1]=Math.max(0,Math.round(+this.value)||0);saveDraft()" style="width:70px">점</div>
    <div class="f"><span>라운드당</span>모둠마다 최대 <input class="num" type="number" min="1" max="12" value="${cfg.hmax}" onchange="cfg.hmax=Math.max(1,Math.round(+this.value)||2);saveDraft()" style="width:70px">개</div>
    <div class="f"><span>주는 방법</span><div class="seg"><button class="${cfg.noteMode!=="pad"?"on":""}" onclick="cfg.noteMode='paper';saveDraft();setup()">종이 힌트 카드</button><button class="${cfg.noteMode==="pad"?"on":""}" onclick="cfg.noteMode='pad';saveDraft();setup()">패드로 요청·수락</button></div></div>
-   ${cfg.noteMode!=="pad"?`<p class="help">인쇄하면 회사별 흐름(해마다 오르내림)이 지금 정해지고, 해마다 회사별 1·2단계 힌트 카드와 선생님 정답표가 나와요.${planOk(cfg)?` <b style="color:var(--ok)">✓ 인쇄한 흐름으로 진행</b>`:cfg.plan?` <b style="color:var(--up)">라운드 수가 바뀌어 다시 인쇄해야 해요</b>`:""}</p>
+   ${cfg.noteMode!=="pad"?`<p class="help">인쇄하면 회사별 흐름(해마다 오르내림)이 지금 정해지고, 해마다 회사별 1·2단계 힌트 카드와 선생님 정답표가 나와요.${planOk(cfg)?` <b style="color:var(--ok)">✓ 인쇄한 흐름으로 진행</b>`:cfg.plan?` <b style="color:var(--up)">인쇄 뒤 라운드·시작 연도·마지막 해 설정이 바뀌어 다시 인쇄해야 해요</b>`:""}</p>
    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" onclick="printNotes(false)">🖨 힌트 카드 인쇄</button>${cfg.plan?`<button class="btn ghost" onclick="if(confirm('흐름을 새로 정하면 이미 인쇄한 카드와 맞지 않아요. 새로 정할까요?'))printNotes(true)">새 흐름으로 다시 인쇄</button>`:""}</div>`:`<p class="help">모둠이 패드에서 힌트를 요청하면 칠판에 뜨고, 선생님이 수락하면 그 모둠 패드에만 보여요. 흐름은 게임을 시작할 때 무작위로 정해져요.</p>`}</div>
   <div class="card" style="margin-top:16px"><h3>📲 패드 연결</h3>
    ${CONF.api?`<p class="help">연결 준비됨. 게임을 시작하면 QR이 떠요.</p>`:`<div class="f" style="margin-bottom:6px"><span>서버 주소</span><input placeholder="https://script.google.com/macros/s/…/exec" value="${esc(localStorage.getItem("classStock.api")||"")}" onchange="localStorage.setItem('classStock.api',this.value.trim());setup()"></div>
@@ -2740,19 +2748,21 @@ const rawStart=(c,i)=>c.cash+bonOf(c,i)-penOf(c,i);
 const startOf=(c,i)=>Math.max(minStart(c),rawStart(c,i));
 const t0=t=>t.start>0?t.start:(S.cfg.cash||1);
 function start(){
- if(S&&S.phase&&S.phase!=="end"&&!confirm("진행 중인 게임을 지우고 새로 시작할까요?"))return;
+ if(S&&S.phase&&S.phase!=="end"&&!oldGame()&&!confirm("진행 중인 게임을 지우고 새로 시작할까요?"))return;
  const st=cfg.stocks.map(s=>({...s,name:s.name.trim()||"회사"}));
  if(cfg.noteMode!=="pad"&&!planOk(cfg)&&!confirm("힌트 카드를 아직 인쇄하지 않았어요. 이대로 시작하면 흐름이 새로 정해져 카드와 맞지 않아요. 그래도 시작할까요?"))return;
- const plan=planOk(cfg)?cfg.plan:null;const scn=plan?plan.scn:makeScn(cfg.rounds,st,cfg.y0||2027);scn.y0=cfg.y0||scn.y0;
+ const plan=planOk(cfg)?cfg.plan:null;const scn=plan?plan.scn:makeScn(cfg.rounds,st,cfg.y0||2027,cfg.dbl);scn.y0=cfg.y0||scn.y0;
  S={cfg:JSON.parse(JSON.stringify(cfg)),stocks:st,round:1,phase:"news",
   price:Object.fromEntries(st.map(s=>[s.id,s.p])),hist:Object.fromEntries(st.map(s=>[s.id,scn.past[s.id].slice()])),chg:Object.fromEntries(st.map(s=>{const v=scn.past[s.id];return [s.id,(v[4]/v[3]-1)*100]})),scn,
   teams:cfg.teams.slice(0,cfg.n).map((n,i)=>({name:n.trim()||`${i+1}모둠`,cash:startOf(cfg,i),start:startOf(cfg,i),bon:bonOf(cfg,i),pen:penOf(cfg,i),hold:{},pt:cfg.pt0||0})),
   roll:null,log:[],tEnd:0,notes:[],hreq:[],rumors:[],rankPrev:null,evDone:false,
   evPlan:planEvents(cfg),res:{},srv:null,v:1};
+ S.yt={0:S.teams.map(t=>t.cash)};
  localStorage.removeItem("classStock.draft");cfg=null;ui.modal="hist";S.histSeen=1;save();board(true);
  if(apiUrl())openServer().then(ok=>{if(ok){ui.modal="qr";ui.histAfter=1;board()}});
 }
 const d6=()=>1+Math.floor(Math.random()*6);
+function oldGame(){return !!(S&&S.phase&&S.phase!=="end"&&!(S.scn&&S.scn.yr))}
 function hintCfg(c){if(!Array.isArray(c.hint))c.hint=[1,3];if(c.pt0==null)c.pt0=3;if(!c.hmax)c.hmax=2;if(!c.y0)c.y0=2027;return c}
 function planEvents(c){const o={};if(c.ev===false)return o;const rs=[];for(let r=2;r<c.rounds;r++)rs.push(r);shuffle(rs);
  const n=Math.max(1,Math.round(c.rounds/3));const ev=shuffle(EVENTS.map((_,i)=>i));rs.slice(0,n).forEach((r,i)=>o[r]=ev[i%ev.length]);return o}
@@ -2765,8 +2775,12 @@ const total=t=>t.cash+Object.entries(t.hold).reduce((a,[id,q])=>a+q*S.price[id],
 const byRate=()=>S&&S.cfg.rankBy!=="asset";
 const rankLabel=()=>byRate()?"수익률 기준":"총자산 기준";
 const ranked=()=>{const R=S.teams.map((t,i)=>{const v=total(t);return {t,i,v,s:byRate()?Math.round(v/t0(t)*1e6):v}}).sort((a,b)=>b.s-a.s||a.i-b.i);R.forEach((x,k)=>x.rk=k&&x.s===R[k-1].s?R[k-1].rk:k+1);return R};
+// 직전 해 대비 총자산 변화(%): 결산 뒤엔 올해, 그 전엔 작년. 첫해 결산 전·기록 없는 예전 판은 없음
+function yoy(i){const Y=S.yt;if(!Y)return null;const a=Y[S.roll?S.round-1:S.round-2],b=S.roll?total(S.teams[i]):(Y[S.round-1]||[])[i];
+ if(!a||!a[i]||b==null)return null;return (b/a[i]-1)*100}
+const yoyHtml=i=>{const y=yoy(i);return y==null?"":`<b class="yy ${kOf(Math.round(y*100))}">${y>0.004?"▲":y<-0.004?"▼":"–"}${Math.abs(y).toFixed(2)}%</b>`};
 const coRank=(R,x)=>R.filter(y=>y.rk===x.rk).length>1;
-const mult=()=>S.cfg.dbl!==false&&S.round===S.cfg.rounds?2:1;
+const mult=()=>S.scn&&S.scn.dbl!=null?(S.scn.dbl&&S.round===S.scn.R?2:1):S.cfg.dbl!==false&&S.round===S.cfg.rounds?2:1;
 
 /* ---------- 게임 화면 ---------- */
 function spark(a,k){const w=140,h=40;if(a.length<2)a=[a[0],a[0]];const mn=Math.min(...a),mx=Math.max(...a);
@@ -2810,7 +2824,7 @@ function board(enter){
  <div class="ctrl">${ctrl}<div class="row">${ph==="roll"&&S.roll&&S.round<S.cfg.rounds?`<button class="btn" onclick="finishNow()">⏹ 이번 해로 끝내기</button>`:`<button class="btn" onclick="undo()" ${undoOk()?"":"disabled"}>마지막 거래 취소</button>`}</div></div></aside></main>
  <footer><h3><span>모둠 순위 · ${byRate()?"수익률 기준":"총자산(현금 + 주식) 기준"}</span>${coachHtml()||`<span>${canTrade?"모둠 칸을 누르면 사고팔기":ph==="news"?"거래 시작을 누르면 사고팔 수 있어요":"거래가 마감됐습니다"}</span>`}</h3>
  <div class="teams${S.teams.length>6?" many":""}" style="grid-template-columns:repeat(${Math.min(S.teams.length,8)},minmax(0,1fr))">${R.map((x,i)=>{const r=(x.v/t0(x.t)-1)*100;const pv=S.roll&&S.rankPrev?S.rankPrev[x.i]:null;const mv=pv==null?0:pv-x.rk;const k=keyCnt(x.i);
-  return `<button class="tm${x.rk>1?"":" first"}${canTrade?" can":""}" ${canTrade?`onclick="openTrade(${x.i})"`:""}><div style="display:flex;align-items:center"><span class="r">${x.rk}</span>${padOn()?`<span class="pdot${padSeen(x.i)?" on":""}" data-i="${x.i}"></span>`:""}<span class="n">${esc(x.t.name)}${k?` <span class="kb">💡${k>1?k:""}</span>`:""}${mv?`<span class="mv ${mv>0?"u":"d"}">${mv>0?"▲":"▼"}${Math.abs(mv)}</span>`:""}</span><span class="ptb">⭐${x.t.pt||0}</span></div><div class="v num">${won(x.v)}<small class="${kOf(r)}">${pct(r)}</small></div></button>`}).join("")}</div></footer>
+  return `<button class="tm${x.rk>1?"":" first"}${canTrade?" can":""}" ${canTrade?`onclick="openTrade(${x.i})"`:""}><div style="display:flex;align-items:center"><span class="r">${x.rk}</span>${padOn()?`<span class="pdot${padSeen(x.i)?" on":""}" data-i="${x.i}"></span>`:""}<span class="n">${esc(x.t.name)}${k?` <span class="kb">💡${k>1?k:""}</span>`:""}${mv?`<span class="mv ${mv>0?"u":"d"}">${mv>0?"▲":"▼"}${Math.abs(mv)}</span>`:""}</span><span class="ptb">⭐${x.t.pt||0}</span></div><div class="v num">${won(x.v)}<small>${yoyHtml(x.i)} <span class="cum ${kOf(r)}" title="시작 대비 수익률">누적 ${pct(r)}</span></small></div></button>`}).join("")}</div></footer>
  ${ui.modal==="trade"?tradeHtml():ui.modal==="hold"?holdHtml():ui.modal==="note"?noteHtml():ui.modal==="rumor"?rumorHtml():ui.modal==="qr"?qrHtml():ui.modal==="gloss"?glossHtml():ui.modal==="hist"?histHtml():ui.modal==="year"?yearHtml():ui.modal==="pts"?ptsHtml():""}`;
  if(ui.modal==="trade")sumUpd();
  runTimer();
@@ -2822,7 +2836,9 @@ function hintWhy(t,s,lv,skipReq){const T=S.teams[t],c=hintCost(lv),mx=S.cfg.hmax
  if(!(S.phase==="news"||tradeOpen()))return "지금은 힌트를 살 수 없어요";
  if(!stockOf(s))return "없는 회사예요";
  if(hintUsed(t,S.round)-(skipReq?1:0)>=mx)return `이번 라운드 힌트 ${mx}개를 다 썼어요`;
- if((T.pt||0)<c)return `포인트가 모자라요 (${c}점 필요, 남은 ${T.pt||0}점)`;
+ // 아직 수락 안 된 요청의 포인트도 미리 묶어 둔다(수락하려는 그 요청은 빼고)
+ const held=(S.hreq||[]).filter(q=>q.team===t&&q.r===S.round&&q.st==="wait").reduce((a,q)=>a+hintCost(q.lv),0)-(skipReq?c:0);
+ if((T.pt||0)-held<c)return held?`포인트가 모자라요 (${c}점 필요, 남은 ${T.pt||0}점 중 ${held}점은 대기 중인 요청에 묶임)`:`포인트가 모자라요 (${c}점 필요, 남은 ${T.pt||0}점)`;
  return ""}
 function giveHint(t,s,lv){const st=stockOf(s),c=hintCost(lv),text=hintText(S.scn,st,S.round,lv,mult());
  S.teams[t].pt=(S.teams[t].pt||0)-c;S.notes.push({r:S.round,team:t,s,lv,text,cost:c,paper:S.cfg.noteMode!=="pad"?1:0});NET.dirty[t]=1;return text}
@@ -2895,6 +2911,8 @@ function runTimer(){clearInterval(tick);if(S.phase!=="trade")return;
 function beginTrade(){S.phase="trade";S.closeAt=0;S.tEnd=Date.now()+S.cfg.sec*1000;save();board()}
 async function closeTrade(){if(S.phase!=="trade")return;S.closeAt=Math.min(Date.now(),S.tEnd);S.phase="roll";S.roll=null;ui.modal=null;
  if(padOn()){S.draining=true;save();board();try{await drain()}catch(e){}S.draining=false}
+ // 마감까지 수락하지 않은 힌트 요청은 취소(포인트는 그대로)
+ (S.hreq||[]).filter(q=>q.st==="wait"&&q.r===S.round).forEach(q=>{q.st="no";addRes(q.team,q.id+"x",0,`거래가 마감돼 ${stockOf(q.s).name} ${q.lv}단계 힌트 요청이 취소됐어요 (포인트는 그대로)`)});
  save();board()}
 function toSetup(){ui.modal=null;clearInterval(tick);cfg=null;setup()}
 
@@ -2908,7 +2926,7 @@ function showEvent(){if($("#evov")||!S.evPlan||S.evPlan[S.round]==null||S.evDone
 function applyEvent(){if(S.evDone)return;const e=EVENTS[S.evPlan[S.round]],f=e.f,st=evStock();
  const R=ranked();
  for(const s of S.stocks){let x=0;if(f.all)x=f.all;if(f.storm)x=S.chg[s.id]>0?f.storm:S.chg[s.id]<0?-f.storm:0;
-  if(x){const np=Math.max(100,Math.round(S.price[s.id]*(1+x/100)/100)*100);S.price[s.id]=np;S.hist[s.id][S.hist[s.id].length-1]=np;
+  if(x){const np=rPrice(S.price[s.id]*(1+x/100));S.price[s.id]=np;S.hist[s.id][S.hist[s.id].length-1]=np;
    S.chg[s.id]=(np/S.base[s.id]-1)*100}}
  if(f.div)for(const t of S.teams)t.cash+=Math.round((t.hold[st.id]||0)*S.price[st.id]*f.div/100);
  if(f.tax)for(const t of S.teams)t.cash-=Math.round(t.cash*f.tax/100);
@@ -2922,7 +2940,7 @@ function next(){
  if(rolling)return;
  if(S.roll&&S.evPlan&&S.evPlan[S.round]!=null&&!S.evDone){showEvent();return}
  if(S.round>=S.cfg.rounds){S.phase="end";save();endView();return}
- S.round++;S.phase="news";S.roll=null;S.evDone=false;S.rankPrev=null;ui.modal=null;save();board(true)}
+ S.yt=S.yt||{};S.yt[S.round]=S.teams.map(total);S.round++;S.phase="news";S.roll=null;S.evDone=false;S.rankPrev=null;ui.modal=null;save();board(true)}
 
 /* ---------- 거래 ---------- */
 function openTrade(i){ui={modal:"trade",team:i,stock:ui.stock||S.stocks[0].id,qty:1,msg:"",msgk:""};board()}
@@ -2973,7 +2991,7 @@ function holdHtml(){return `<div class="modal" onclick="if(event.target===this)c
 function endView(){clearInterval(tick);const R=ranked();
  const best=S.stocks.map(s=>({s,r:(S.price[s.id]/s.p-1)*100})).sort((a,b)=>b.r-a.r);
  $("#stage").innerHTML=`<header><div class="logo">${esc(S.cfg.cls)} <b>증권거래소</b></div><span class="chip on">장 마감 · ${scnY(1)}~${scnY(S.cfg.rounds)}년</span>
- <div class="hright"><button class="btn mini main" onclick="ui.modal='merit';endView()">🏅 상점 표</button><button class="btn mini ghost" onclick="openHoldEnd()">보유 현황</button><button class="btn mini" onclick="toSetup()">새 게임</button></div></header>
+ <div class="hright"><button class="btn mini ghost" onclick="openHoldEnd()">보유 현황</button><button class="btn mini" onclick="toSetup()">새 게임</button></div></header>
  <div class="endv" style="display:grid;grid-template-columns:1fr 380px;gap:40px"><div><h1>최종 순위 <b>🏁</b> <small class="rkb">${rankLabel()}</small></h1>${byRate()?richHtml(R):""}
  <div class="pod${R.length>5?" many":""}">${R.map((x,i)=>{const r=(x.v/t0(x.t)-1)*100;return `<div class="tm${x.rk>1?"":" first"}"><div style="display:flex;align-items:center"><span class="r">${x.rk}</span><span class="n">${x.rk===1?"👑 ":""}${esc(x.t.name)}${coRank(R,x)?` <small class="co">공동 ${x.rk}위</small>`:""}</span></div><div class="v num">${won(x.v)}원 <small class="${kOf(r)}">${pct(r)}</small></div></div>`}).join("")}</div></div>
  <div><h3 style="color:var(--dim);font-size:18px;margin:14px 0 12px">회사별 성적 (시작 ${won(S.stocks[0].p)}원)</h3><div class="list">${best.map(({s,r})=>`<div class="st" style="grid-template-columns:46px 1fr 110px;height:58px"><div class="ic" style="width:40px;height:40px">${esc(s.ic)}</div><div class="nm" style="font-size:19px">${esc(s.name)}</div><div class="ch num ${kOf(r)}">${pct(r)}</div></div>`).join("")}</div></div></div>${ui.modal==="hold"?holdHtml():ui.modal==="merit"?meritHtml():""}`}
@@ -3031,7 +3049,7 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const step5=(a,b)=>5*rnd(Math.ceil(a/5),Math.floor(b/5));
 function pickNews(id,dir,used){const L=NEWS[id]||NEWS.food;let c=L.map((x,i)=>i).filter(i=>L[i][1]===dir&&!used.includes(i));if(!c.length)c=L.map((x,i)=>i).filter(i=>L[i][1]===dir);const i=c[rnd(0,c.length-1)];used.push(i);return i}
 // 각본 만들기: R라운드, 회사 목록 → {y0, ids, past:{id:[5]}, yr:{id:[{n,d,c,tw}]}, shape:{id}}
-function makeScn(R,stocks,y0){const shapes=shuffle(SHAPES.slice());const yr={},past={},shape={};
+function makeScn(R,stocks,y0,dbl){const shapes=shuffle(SHAPES.slice());const yr={},past={},shape={};
  stocks.forEach((s,k)=>{const sh=shapes[k%shapes.length],used=[],L=NEWS[s.id]?s.id:DEF_STOCKS[k%6].id;shape[s.id]=sh.k;
   const a=[];let z=Math.random()<.5?1:-1;
   for(let r=1;r<=R;r++){let up;if(sh.z){up=z>0;z=-z;if(Math.random()<.2)z=-z}else up=Math.random()<(r<=Math.ceil(R/2)?sh.a:sh.b);
@@ -3043,17 +3061,28 @@ function makeScn(R,stocks,y0){const shapes=shuffle(SHAPES.slice());const yr={},p
   // 지난 5년: 흐름 모양을 따라 만들고 끝값을 시작 가격에 맞춘다
   const ch=[];for(let i=0;i<4;i++){const u=Math.random()<sh.p;ch.push((u?1:-1)*step5(5,sh.s?15:35))}
   const pts=[s.p];for(let i=3;i>=0;i--)pts.unshift(Math.max(500,Math.round(pts[0]/(1+ch[i]/100)/100)*100));past[s.id]=pts});
- // 한 판에 한 번 '대박' 해를 만든다
- const ids=stocks.map(s=>s.id),bi=ids[rnd(0,ids.length-1)],br=rnd(Math.min(2,R),R),bx=yr[bi][br-1];if(bx.d>=0&&!bx.tw){const L=bx.L,c=NEWS[L].map((x,i)=>i).filter(i=>NEWS[L][i][1]===1);bx.d=1;bx.n=c[rnd(0,c.length-1)];bx.c=step5(80,150);bx.big=1}
- return {y0,R,ids,past,yr,shape}}
+ // 한 판에 꼭 한 번 '대박' 해: 반전이 아닌 해 중에서 고른다(마지막 해는 2배와 겹치지 않게 뺀다)
+ const ids=stocks.map(s=>s.id),cand=[];ids.forEach(id=>yr[id].forEach((x,i)=>{if(!x.tw&&x.d>=0&&i>0&&i<R-1)cand.push([id,i])}));
+ if(!cand.length)ids.forEach(id=>yr[id].forEach((x,i)=>{if(!x.tw&&i<R-1)cand.push([id,i])}));
+ if(cand.length){const [bi,bk]=cand[rnd(0,cand.length-1)],bx=yr[bi][bk],L=bx.L,c=NEWS[L].map((x,i)=>i).filter(i=>NEWS[L][i][1]===1);bx.d=1;bx.n=c[rnd(0,c.length-1)];bx.c=step5(80,150);bx.big=1}
+ // 실제 가격 길을 미리 계산해 둔다: 결산·힌트·정답표가 모두 이 값을 쓴다
+ stocks.forEach(s=>{let pr=s.p;yr[s.id].forEach((x,i)=>{const m=dbl!==false&&i===R-1?2:1;
+  if(x.d!==0){let c=x.c;for(let k=0;k<40&&pPrice(pr,c*m)===pr;k++)c+=5*x.d;if(c*m<=-100)c=Math.round(-90/m);x.c=c}
+  const np=pPrice(pr,x.c*m);x.p0=pr;x.p1=np;x.e=Math.round((np/pr-1)*1000)/10;pr=np})});
+ return {y0,R,ids,past,yr,shape,dbl:dbl!==false,v:2}}
+// 가격 반올림: 1,000원 이상은 100원, 그 아래는 10원 단위, 최저 10원
+const rPrice=v=>Math.max(10,v>=1000?Math.round(v/100)*100:Math.round(v/10)*10);
+const pPrice=(pr,c)=>rPrice(pr*(1+c/100));
 const scnY=r=>((S&&S.scn&&S.scn.y0)||2027)+r-1;
 function yrOf(scn,id,r){const a=scn&&scn.yr[id];return a&&a[r-1]}
 function newsText(x){return x?NEWS[x.L][x.n][0]:""}
+// 그 해 실제 등락(%): 미리 계산한 가격 길이 있으면 그것, 없으면(예전 판) 지금 가격으로 계산
+function effPct(scn,id,r,m){const x=yrOf(scn,id,r);if(!x)return 0;if(x.e!=null)return x.e;const pr=S&&S.price?S.price[id]:5000;return (pPrice(pr,x.c*(m||1))/pr-1)*100}
 function dirWord(c){return c>=40?"크게 오른다":c>0?"오른다":c<=-40?"크게 내린다":c<0?"내린다":"거의 그대로다"}
 // 힌트 글: 1단계 = 소식만, 2단계 = 소식 + 오를지 내릴지
 function hintText(scn,st,r,lv,m){const x=yrOf(scn,st.id,r);if(!x)return "";const t=newsText(x);
- if(lv===1)return `“${t}”`;const c=x.c*(m||1);return `“${t}” → ${x.tw?TWIST[x.d]+", ":""}${jo(st.name,"은","는")} 올해 ${dirWord(c)}`}
-const hintCost=lv=>{const h=(S?S.cfg:cfg).hint||[2000,5000];return +h[lv-1]||0};
+ if(lv===1)return `“${t}”`;const c=effPct(scn,st.id,r,m);return `“${t}” → ${x.tw?TWIST[x.d]+", ":""}${jo(st.name,"은","는")} 올해 ${dirWord(c)}`}
+const hintCost=lv=>{const h=(S?S.cfg:cfg).hint||[1,3];return +h[lv-1]||0};
 /* 지난 흐름 그래프 (시작 전 화면) */
 function histChart(vals,y0,w,h){const mn=Math.min(...vals)*.9,mx=Math.max(...vals)*1.05,n=vals.length,x=i=>14+i*(w-28)/(n-1),y=p=>h-10-(p-mn)/(mx-mn||1)*(h-24);
  let g="";for(let i=0;i<n;i++)g+=`<line x1="${x(i)}" y1="6" x2="${x(i)}" y2="${h-6}" style="stroke:var(--row2)"/>`;
@@ -3087,10 +3116,12 @@ function rollYear(){if(rolling||S.roll||S.draining)return;rolling=true;const y=s
  const t0=Date.now(),D=2600,from={...S.price},to=yearTarget();
  const sp=setInterval(()=>{const f=Math.min(1,(Date.now()-t0)/D),k=Math.floor(330+f*34),[m,d]=dayOf(Math.min(364,k));
   const mo=$("#ymo"),dd=$("#yday");if(mo){mo.textContent=m+"월";dd.textContent=d}
-  for(const s of S.stocks){const el=$("#yp-"+s.id);if(el){const v=f<1?from[s.id]+(to[s.id]-from[s.id])*f+(Math.random()-.5)*from[s.id]*.12*(1-f):to[s.id];el.textContent=won(Math.max(100,Math.round(v/100)*100));el.className="num "+kOf(to[s.id]-from[s.id])}}
+  for(const s of S.stocks){const el=$("#yp-"+s.id);if(el){const v=f<1?from[s.id]+(to[s.id]-from[s.id])*f+(Math.random()-.5)*from[s.id]*.12*(1-f):to[s.id];el.textContent=won(f<1?rPrice(v):v);el.className="num "+kOf(to[s.id]-from[s.id])}}
   if(f>=1){clearInterval(sp);const pg=ov.querySelector(".pg");if(pg){pg.querySelector(".top").textContent=y+1;mo.textContent="1월";dd.textContent="1";pg.classList.add("flip")}
    setTimeout(()=>{ov.remove();applyYear(to);rolling=false;ui.modal="year";board()},1300)}},60)}
-function yearTarget(){const m=mult(),o={};for(const s of S.stocks){const x=yrOf(S.scn,s.id,S.round),c=x?x.c*m:0;o[s.id]=Math.max(100,Math.round(S.price[s.id]*(1+c/100)/100)*100)}return o}
+function yearTarget(){const m=mult(),o={};for(const s of S.stocks){const x=yrOf(S.scn,s.id,S.round),pr=S.price[s.id];
+  // 돌발 이벤트로 가격이 달라지지 않았으면 미리 계산한 가격 그대로, 달라졌으면 같은 등락률을 적용
+  o[s.id]=!x?pr:x.p1!=null&&x.p0===pr?x.p1:x.e!=null?rPrice(pr*(1+x.e/100)):pPrice(pr,x.c*m)}return o}
 function applyYear(to){const R=ranked();S.rankPrev={};R.forEach(x=>S.rankPrev[x.i]=x.rk);
  S.roll=1;S.base={...S.price};
  for(const s of S.stocks){const np=to[s.id];S.chg[s.id]=(np/S.price[s.id]-1)*100;S.price[s.id]=np;S.hist[s.id].push(np)}
@@ -3180,7 +3211,7 @@ async function openServer(){
 function pubState(){return {v:S.v,cls:S.cfg.cls,round:S.round,rounds:S.cfg.rounds,phase:S.phase,roll:S.roll?1:0,tEnd:S.phase==="trade"?S.tEnd:0,sec:S.cfg.sec,y:scnY(S.round),bNow:Date.now(),m:mult(),
  hint:S.cfg.noteMode==="pad"?[hintCost(1),hintCost(2)]:null,hmax:S.cfg.hmax||2,hq:Object.fromEntries(S.teams.map((_,i)=>[i,(S.hreq||[]).filter(q=>q.team===i&&q.r===S.round&&q.st==="wait").map(q=>[q.s,q.lv])])),
  stocks:S.stocks.map(s=>({id:s.id,ic:s.ic,name:s.name,p:S.price[s.id],c:Math.round((S.chg[s.id]||0)*10)/10,h:S.hist[s.id].slice(-6)})),
- teams:S.teams.map(t=>({name:t.name,cash:t.cash,hold:t.hold,pt:t.pt||0})),res:S.res||{},
+ teams:S.teams.map((t,i)=>{const y=yoy(i);return {name:t.name,cash:t.cash,hold:t.hold,pt:t.pt||0,yy:y==null?null:Math.round(y*100)/100}}),res:S.res||{},
  rumOff:S.cfg.rum===false?1:0,rankBy:S.cfg.rankBy==="asset"?"asset":"rate",starts:S.teams.map(t=>t0(t)),bound:NET.bound,rum:Object.fromEntries((S.rumors||[]).filter(x=>x.r===S.round).map(x=>[x.team,1]))}}
 function startNet(){clearInterval(NET.timer);if(!padOn())return;NET.timer=setInterval(netTick,1500);netTick()}
 async function netTick(){if(NET.busy||!padOn())return;NET.busy=true;
@@ -3338,15 +3369,15 @@ function formation(){const rest=fRest(),cur=F.mode==="draft"&&F.turn<F.order.len
 const DKEY="classStock.draft";
 function saveDraft(){try{localStorage.setItem(DKEY,JSON.stringify(cfg))}catch(e){}}
 // 인쇄할 때 흐름(각본)을 정해 두고, 게임을 시작하면 그 흐름을 쓴다. 시작하면 초안이 지워져 다음 판은 새 흐름.
-function planOk(c){return !!(c.plan&&c.plan.R===c.rounds&&c.plan.scn&&c.stocks.every(s=>c.plan.scn.yr[s.id]))}
-function makePlan(){cfg.plan={R:cfg.rounds,scn:makeScn(cfg.rounds,cfg.stocks,cfg.y0||2027),at:Date.now()};saveDraft()}
+function planOk(c){const p=c.plan,n=p&&p.scn;return !!(n&&p.R===c.rounds&&n.v===2&&n.dbl===(c.dbl!==false)&&n.y0===(c.y0||2027)&&c.stocks.every(s=>n.yr[s.id]&&n.past[s.id]&&n.past[s.id][4]===s.p))}
+function makePlan(){cfg.plan={R:cfg.rounds,scn:makeScn(cfg.rounds,cfg.stocks,cfg.y0||2027,cfg.dbl),at:Date.now()};saveDraft()}
 function printNotes(remake){hintCfg(cfg);if(remake||!planOk(cfg))makePlan();const c=cfg,R=c.rounds,scn=c.plan.scn,y0=c.y0||2027;
  const st=c.stocks.map(s=>({...s,name:s.name.trim()||"회사"}));
  const mOf=r=>c.dbl!==false&&r===R?2:1;
  const cardH=(r,s,lv)=>`<div class="pc"><div class="pct">💡 힌트 <b>${y0+r-1}년</b> · ${esc(s.ic+" "+s.name)} · ${lv}단계 (${c.hint[lv-1]}점)</div><div class="pcx">${esc(hintText(scn,s,r,lv,mOf(r)))}</div><div class="pcf">✂ 보고 나면 돌려주세요</div></div>`;
  const cards=[];for(let r=1;r<=R;r++)st.forEach(s=>{cards.push(cardH(r,s,1));cards.push(cardH(r,s,2))});
  const pages=[];for(let i=0;i<cards.length;i+=8)pages.push(`<div class="pp2">${cards.slice(i,i+8).join("")}</div>`);
- const cell=(s,r)=>{const x=yrOf(scn,s.id,r),p=x.c*mOf(r);return `<td><b class="${p>0?"u":p<0?"d":""}">${p>0?"+":""}${p}%</b>${x.tw?" 반전":""}${x.big?" 대박":""}<br><small>${esc(newsText(x))}</small></td>`};
+ const cell=(s,r)=>{const x=yrOf(scn,s.id,r),p=x.e;return `<td><b class="${p>0?"u":p<0?"d":""}">${p>0?"+":""}${p}%</b> <small>${won(x.p0)}→${won(x.p1)}</small>${x.tw?" 반전":""}${x.big?" 대박":""}<br><small>${esc(newsText(x))}</small></td>`};
  const sheet=`<div class="pp2 sheetp"><h1>🔒 선생님 정답표 · ${esc(c.cls)} 증권거래소</h1><p>이 흐름대로 해마다 주가가 바뀌어요. 학생에게 보이지 않게 보관하세요. (만든 시각 ${new Date(c.plan.at).toLocaleString("ko-KR")})</p>
   <table><tr><th>해</th>${st.map(s=>`<th>${esc(s.ic+" "+s.name)}</th>`).join("")}</tr>
   ${Array.from({length:R},(_,i)=>i+1).map(r=>`<tr><td>${y0+r-1}${mOf(r)>1?" 🔥":""}</td>${st.map(s=>cell(s,r)).join("")}</tr>`).join("")}</table>
@@ -3401,7 +3432,7 @@ function padDraw(){const d=$("#pad"),s=P.st;
  d.innerHTML=`<header class="phead"><div><div class="pteam">${esc(me.name)}</div><div class="psub">${s.y?s.y+"년 · ":""}라운드 ${s.round} / ${s.rounds}${s.m>1?" · 🔥 변동 2배":""}</div></div>
   <div class="pphase ${can?"on":""}">${ph}</div><div class="ptimer num" id="ptimer"></div><span id="pnet" class="pnet" title="연결"></span></header>
  <div class="pwrap">
- <div class="pcard wallet"><div><small>현금</small><b class="num">${won(me.cash)}</b></div><div><small>총자산</small><b class="num">${won(tot)}</b></div><div><small>순위</small><b class="num">${rank}<span>/${s.teams.length}</span></b></div><div><small>포인트</small><b class="num">⭐${me.pt||0}</b></div></div>
+ <div class="pcard wallet"><div><small>현금</small><b class="num">${won(me.cash)}</b></div><div><small>총자산</small><b class="num">${won(tot)}</b>${me.yy!=null?`<em class="yy num ${me.yy>0?"u":me.yy<0?"d":"z"}">${me.yy>0?"▲":me.yy<0?"▼":"–"}${Math.abs(me.yy).toFixed(2)}%</em>`:""}</div><div><small>순위</small><b class="num">${rank}<span>/${s.teams.length}</span></b></div><div><small>포인트</small><b class="num">⭐${me.pt||0}</b></div></div>
  ${s.phase==="end"?`<div class="pcard big">최종 ${rank}위! 칠판에서 결과를 보세요 🏁</div>`:""}
  ${notesNow.length||P.notes.length?`<div class="pcard notes${P.flash?" flash":""}"><h3>💡 우리 힌트</h3>${P.notes.slice().reverse().map((n,i)=>{const k=P.notes.length-1-i,op=P.open[k];return `<button class="pnote${n.r===s.round?" now":""}" onpointerdown="this.classList.add('show')" onpointerup="this.classList.remove('show')" onpointerleave="this.classList.remove('show')" onpointercancel="this.classList.remove('show')" oncontextmenu="return false"><span class="tag">${n.r}라운드 · ${esc(((s.stocks.find(x=>x.id===n.s)||{}).name)||"")} ${n.lv}단계</span><b class="sec">${esc(n.text)}</b><b class="hid">👆 누르고 있으면 보여요</b></button>`}).join("")}<p class="tip">다른 모둠이 못 보게 가리고 보세요.</p></div>`:""}
  ${hintShop(s,me)}
@@ -3443,7 +3474,8 @@ async function hreq(sid,lv){const s=P.st,x=s.stocks.find(x=>x.id===sid);if(!x)re
 
 if(QS.get("join"))padMain();
 else{load();if(S)S.draining=false;fit();
- if(S&&S.phase==="end")endView();else if(S&&S.phase)board(true);else setup();
- if(S&&S.srv)startNet()}
+ // 예전(주사위) 방식으로 저장된 게임은 이어 할 수 없다. 지우지는 않고 설정 화면에서 새 게임을 시작하게 한다
+ if(oldGame())setup();else if(S&&S.phase==="end")endView();else if(S&&S.phase)board(true);else setup();
+ if(S&&S.srv&&!oldGame())startNet()}
 
 </script></body></html>
