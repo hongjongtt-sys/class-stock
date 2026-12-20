@@ -246,6 +246,8 @@ html:has(body.padmode){overflow:auto}
  .pc{border:1px dashed #888;padding:8mm 7mm;display:flex;flex-direction:column}
  .pct{font-size:11pt;color:#555}.pct b{color:#000}
  .pcx{flex:1;display:flex;align-items:center;font-size:20pt;font-weight:800;word-break:keep-all;line-height:1.3}
+ .pcx.sm{font-size:13pt;font-weight:700;line-height:1.45}
+ .pcx.xs{font-size:11pt;font-weight:700;line-height:1.45}
  .pcf{font-size:9pt;color:#999;text-align:right}
  .sheetp{display:block}.sheetp h1{font-size:16pt;margin-bottom:4mm}.sheetp p{font-size:10pt;margin:2mm 0}
  .sheetp table{width:100%;border-collapse:collapse;font-size:9.5pt;margin-top:3mm}
@@ -349,6 +351,44 @@ footer h3:has(.coach){align-items:center;gap:14px}footer h3:has(.coach)>span:fir
 .wallet em.yy{display:block;font-style:normal;font-size:15px;font-weight:700}
 .tm .v small{white-space:nowrap;line-height:1.25}.tm .v small .yy{display:block}.tm .v small .cum{display:block}
 .teams.many .v small .yy{display:inline}
+
+/* 패드 결과 알림 */
+#ptw{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;width:min(92vw,520px);pointer-events:none}
+.ptoast{padding:12px 16px;border-radius:10px;font-weight:800;font-size:17px;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:opacity .4s,transform .4s;animation:ptin .25s ease-out}
+.ptoast.ok{background:#1f3b2c;color:#d9ffe6;border:1px solid #3fb37a}
+.ptoast.no{background:#3d2222;color:#ffe0e0;border:1px solid #e0605a}
+.ptoast.out{opacity:0;transform:translateY(-8px)}
+@keyframes ptin{from{opacity:0;transform:translateY(-10px)}}
+
+/* 12-18 학생 의견: 화면이 좁거나 숫자가 커져도 순위 칸·위쪽 줄이 흐트러지지 않게 */
+header .btn,.timer,.netst{white-space:nowrap}
+.hright{flex-shrink:1;min-width:0}
+.teams .tm{flex-direction:column;align-items:stretch;gap:2px;padding:6px 10px;min-height:0}
+.teams .tm>div:first-child{min-width:0}
+.teams .tm .n{flex:1;min-width:0;display:flex;align-items:center;gap:4px}
+.teams .tm .n .kb,.teams .tm .n .mv{flex-shrink:0}
+.teams .tm .ptb{flex-shrink:0;margin-left:4px}
+.teams .tm .v{display:flex;justify-content:space-between;align-items:baseline;gap:6px;text-align:left;font-size:17px}
+.teams .tm .v small{display:flex;flex-direction:column;align-items:flex-end;font-size:13px;line-height:1.2}
+.teams .tm .v small .yy{display:block;font-size:14px}
+.teams.many .tm .v{font-size:15px}
+.teams .tm{overflow:hidden}.teams .tm .v small{white-space:nowrap}
+header{gap:10px;padding:16px 22px}.hright{gap:8px}header .btn.mini{padding-left:10px;padding-right:10px}
+.pubn{margin-top:8px}.pubh{display:block;font-size:14px;margin-bottom:5px;border-bottom:2px solid currentColor;padding-bottom:3px;letter-spacing:.02em}
+.arts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.art{display:block;align-items:flex-start;background:#fffdf6;border:1px solid rgba(0,0,0,.15);border-radius:4px;padding:7px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.art .thumb{display:inline-flex;width:22px;height:22px;border-radius:4px;background:#e9dfc8;align-items:center;justify-content:center;font-size:13px;margin-right:5px;vertical-align:middle}
+.art small{display:block;font-size:11.5px;margin-bottom:2px;opacity:.65;font-weight:700}
+.news .art h5{margin:1px 0 2px;font-size:15px;line-height:1.3;font-weight:800}
+.news .art p{margin:0;font-size:13px;line-height:1.4;opacity:.85;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.teams.many .tm .v small .yy{font-size:12px}
+.news .hsm{font-size:13.5px;color:#6b6352;font-weight:600}
+.news h2{margin-bottom:4px}
+.news .pubn{margin-top:4px}.news .hreq{margin-top:8px}
+.news .hreq{padding:6px 10px}.news .hreq h4{margin-bottom:2px;font-size:15px}.news .hreq>div{margin-top:2px}.news .hreq .btn.mini{min-height:28px;padding:2px 10px}
+.news h2{font-size:25px;margin:8px 0 2px}
+main>aside{min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 6px 4px 4px;margin:-4px -6px 0 -4px;scrollbar-width:thin}
+.pnote .sec{word-break:keep-all}.pnote .sec .ex{display:block;font-size:15px;font-weight:600;line-height:1.5;margin-top:6px;opacity:.9}
 </style>
 <script src="config.js"></script>
 </head><body>
@@ -2707,8 +2747,8 @@ function setup(){
    <div class="f"><span>수업 시간</span><div class="seg"><button class="${cfg.rounds==5&&cfg.sec==90?"on":""}" onclick="cfg.rounds=5;cfg.sec=90;setup()">40분</button><button class="${cfg.rounds==10&&cfg.sec==120?"on":""}" onclick="cfg.rounds=10;cfg.sec=120;setup()">80분(2차시)</button></div><span class="help" style="margin-left:8px">40분=5라운드·1분 30초, 80분=10라운드·2분</span></div>
    <div class="f"><span>라운드</span><div class="seg">${[4,5,6,8,10,12].map(n=>`<button class="${cfg.rounds==n?"on":""}" onclick="cfg.rounds=${n};setup()">${n}</button>`).join("")}</div></div>
    <div class="f"><span>거래 시간</span><div class="seg">${[[60,"1분"],[90,"1분 30초"],[120,"2분"],[180,"3분"]].map(([n,l])=>`<button class="${cfg.sec==n?"on":""}" onclick="cfg.sec=${n};setup()">${l}</button>`).join("")}</div></div>
-   <div class="f"><span>돌발 이벤트</span><div class="seg"><button class="${cfg.ev!==false?"on":""}" onclick="cfg.ev=true;setup()">켜기</button><button class="${cfg.ev===false?"on":""}" onclick="cfg.ev=false;setup()">끄기</button></div>${cfg.ev!==false?`<span class="help" style="margin-left:8px">켜면 결산 뒤 이벤트로 주가가 더 움직여 힌트와 달라질 수 있어요</span>`:""}</div>
-   <div class="f"><span>마지막 판</span><div class="seg"><button class="${cfg.dbl!==false?"on":""}" onclick="cfg.dbl=true;setup()">변동 2배</button><button class="${cfg.dbl===false?"on":""}" onclick="cfg.dbl=false;setup()">보통</button></div></div>
+   <div class="f" style="flex-wrap:wrap"><span>돌발 이벤트</span><div class="seg"><button class="${cfg.ev!==false?"on":""}" onclick="cfg.ev=true;setup()">켜기</button><button class="${cfg.ev===false?"on":""}" onclick="cfg.ev=false;setup()">끄기</button></div>${cfg.ev!==false?`<div class="help" style="flex-basis:100%;margin:6px 0 0">켜면 결산 뒤 이벤트로 주가가 더 움직여요. 힌트·정답표는 이벤트 전 기준이라 그 해는 결과와 달라질 수 있어요</div>`:""}</div>
+   <div class="f" style="flex-wrap:wrap"><span>마지막 판</span><div class="seg"><button class="${cfg.dbl!==false?"on":""}" onclick="cfg.dbl=true;setup()">변동 2배</button><button class="${cfg.dbl===false?"on":""}" onclick="cfg.dbl=false;setup()">보통</button></div><div class="help" style="flex-basis:100%;margin:6px 0 0">2배는 막판 역전이 쉬워 재밌고, 보통은 그동안 잘한 모둠에 더 공평해요</div></div>
    <div class="f"><span>순위 기준</span><div class="seg"><button class="${cfg.rankBy!=="asset"?"on":""}" onclick="cfg.rankBy='rate';setup()">수익률</button><button class="${cfg.rankBy==="asset"?"on":""}" onclick="cfg.rankBy='asset';setup()">총자산</button></div></div>
    <div class="f"><span>소문 게시판</span><div class="seg"><button class="${cfg.rum!==false?"on":""}" onclick="cfg.rum=true;setup()">켜기</button><button class="${cfg.rum===false?"on":""}" onclick="cfg.rum=false;setup()">끄기</button></div></div>
    <div class="f"><span>진행 안내</span><div class="seg"><button class="${cfg.coach!==false?"on":""}" onclick="cfg.coach=true;setup()">보이기</button><button class="${cfg.coach===false?"on":""}" onclick="cfg.coach=false;setup()">숨기기</button></div></div>
@@ -2809,8 +2849,8 @@ function board(enter){
   <button class="btn mini" style="margin-top:8px" onclick="ui.modal='year';board()">결산 표 다시 보기</button></div>`
  :`<div class="news yr${enter?" enter":""}"><span class="kick">${y}년</span><span class="stamp">${S.round}라운드</span>
   <h2>${S.round===1?`${y}년, 투자를 시작합니다`:`${y}년이 밝았습니다`}</h2>
-  <p>${S.round===1?"지난 5년 흐름을 보고 어느 회사가 오를지 의논하세요.":"작년 결산과 흐름을 보고 올해를 예상하세요."} 힌트는 회사마다 <b>1단계(소식) ${hintCost(1)}점</b>, <b>2단계(오를까 내릴까) ${hintCost(2)}점</b>, 라운드마다 모둠당 ${S.cfg.hmax||2}개까지.</p>
-  ${wait.length?`<div class="hreq"><h4>💡 힌트 요청 ${wait.length}건</h4>${wait.slice(0,4).map(q=>`<div><span><b>${esc(S.teams[q.team].name)}</b> ${esc(stockOf(q.s).name)} ${q.lv}단계 <small>(${hintCost(q.lv)}점 · 남은 ${S.teams[q.team].pt||0}점)</small></span><button class="btn mini main" onclick="hintOk('${q.id}')">수락</button><button class="btn mini" onclick="hintNo('${q.id}')">거절</button></div>`).join("")}${wait.length>4?`<small>외 ${wait.length-4}건</small>`:""}</div>`
+  <p>${S.round===1?"지난 5년 흐름을 보고 어느 회사가 오를지 의논하세요.":"작년 결산과 흐름을 보고 올해를 예상하세요."}</p>${(()=>{const pn=pubNews(S.scn,S.round);return pn.length?`<div class="pubn"><b class="pubh">📰 올해의 뉴스</b><div class="arts">${pn.map(id=>{const st=stockOf(id),A=pubArt(S.scn,S.round,id);return A?`<div class="art"><div><small><span class="thumb">${esc(st.ic)}</span>${esc(st.name)} · 경제신문</small><h5>${esc(A[0])}</h5><p>${esc(A[1])}</p></div></div>`:""}).join("")}</div></div>`:""})()}
+  ${wait.length?`<div class="hreq"><h4>💡 힌트 요청 ${wait.length}건</h4>${wait.slice(0,4).map(q=>`<div><span><b>${esc(S.teams[q.team].name)}</b> ${q.r}라운드 힌트 요청</span><button class="btn mini main" onclick="hintOk('${q.id}')">수락</button><button class="btn mini" onclick="hintNo('${q.id}')">거절</button></div>`).join("")}${wait.length>4?`<small>외 ${wait.length-4}건</small>`:""}</div>`
   :`<div class="q">${S.round===1?`<a href="#" onclick="ui.modal='hist';board();return false">📈 지난 5년 흐름 크게 보기</a>`:`<a href="#" onclick="ui.modal='hist';board();return false">📈 시작 전 5년 흐름</a> · 그래프는 왼쪽 회사 칸에 이어져요`}</div>`}</div>`;
  $("#stage").innerHTML=`<header><div class="logo">${esc(S.cfg.cls)} <b>증권거래소</b></div>
   <span class="chip date num" id="dchip">📅 ${dateNow()}</span><span class="chip ${ph==="trade"?"on":""}">${phName}</span>${m>1?`<span class="chip hotchip">🔥 마지막 해 · 변동 2배</span>`:""}
@@ -2841,7 +2881,7 @@ function hintWhy(t,s,lv,skipReq){const T=S.teams[t],c=hintCost(lv),mx=S.cfg.hmax
  if((T.pt||0)-held<c)return held?`포인트가 모자라요 (${c}점 필요, 남은 ${T.pt||0}점 중 ${held}점은 대기 중인 요청에 묶임)`:`포인트가 모자라요 (${c}점 필요, 남은 ${T.pt||0}점)`;
  return ""}
 function giveHint(t,s,lv){const st=stockOf(s),c=hintCost(lv),text=hintText(S.scn,st,S.round,lv,mult());
- S.teams[t].pt=(S.teams[t].pt||0)-c;S.notes.push({r:S.round,team:t,s,lv,text,cost:c,paper:S.cfg.noteMode!=="pad"?1:0});NET.dirty[t]=1;return text}
+ S.teams[t].pt=(S.teams[t].pt||0)-c;S.notes.push({r:S.round,team:t,s,lv,text,cost:c,paper:S.cfg.noteMode!=="pad"?1:0});NET.dirty[t]=++NET.dn;return text}
 function hintOk(id){const q=(S.hreq||[]).find(q=>q.id===id);if(!q||q.st!=="wait")return;
  if(q.r!==S.round){q.st="no";addRes(q.team,q.id+"x",0,"라운드가 바뀌어 힌트 요청이 취소됐어요");save();board();return}
  const why=hintWhy(q.team,q.s,q.lv,true);if(why){q.st="no";addRes(q.team,q.id+"x",0,why);toast(why);save();board();return}
@@ -2863,11 +2903,12 @@ function noteHtml(){
  <h3 class="sh">어느 회사?</h3><div class="seg big">${S.stocks.map(s=>`<button class="${ui.ns===s.id?"on":""}" onclick="ui.ns='${s.id}';board()">${esc(s.ic)} ${esc(s.name)}</button>`).join("")}</div>
  <h3 class="sh">어떤 힌트?</h3><div class="lv">
   <button class="${ui.nl===1?"on":""}" onclick="ui.nl=1;board()"><b>1단계 · ${hintCost(1)}점</b><span>올해 그 회사에 생길 일(소식)만 알려 줘요<br>예) “인기 드라마를 해외 OTT에 판매”</span></button>
-  <button class="${ui.nl===2?"on":""}" onclick="ui.nl=2;board()"><b>2단계 · ${hintCost(2)}점</b><span>소식 + 올해 오를지 내릴지 알려 줘요<br>예) “…” → 별빛엔터는 올해 오른다</span></button></div>
+  <button class="${ui.nl===2?"on":""}" onclick="ui.nl=2;board()"><b>2단계 · ${hintCost(2)}점</b><span>소식 + 해설(그래서 회사에 무슨 일이 생기는지)<br>예) “국제 유가 크게 하락” 연료값이 싸져서 같은 비행으로 훨씬 많이 남길 수 있게 됐다.</span></button></div>
  ${why?`<div class="msg err">${esc(why)}</div>`:""}
  <button class="btn main" style="width:100%;margin-top:18px;font-size:22px;padding:14px" onclick="makeNote()" ${t==null||!ui.ns||why?"disabled":""}>${paper?"종이 힌트 카드를 줬다고 기록 (포인트 빼기)":"힌트 주기 (포인트 빼기)"}</button></div></div>`}
 const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)};
 function makeNote(){const t=ui.nt,s=ui.ns;if(t==null||!s||hintWhy(t,s,ui.nl))return;
+ if(hintHave(t,S.round,s,ui.nl)){toast("이 모둠은 이번 라운드에 이미 같은 힌트를 받았거나 요청해 두었어요");return}
  const text=giveHint(t,s,ui.nl);
  if(S.cfg.noteMode!=="pad"){save();ui.modal=null;toast(`${S.teams[t].name}에게 ${stockOf(s).name} ${ui.nl}단계 카드를 줬다고 기록했어요`);board();return}
  save();ui.shown={team:t,text,pad:!!padSeen(t)};board();if(padOn())netTick()}
@@ -3047,7 +3088,11 @@ const TWIST={"-1":"하지만 기대가 너무 커서 실망한 사람들이 주�
 const SHAPES=[{k:"상승세",a:.75,b:.7,p:.75},{k:"하락세",a:.3,b:.3,p:.3},{k:"V자 반등",a:.2,b:.85,p:.3},{k:"정점 후 하락",a:.85,b:.2,p:.75},{k:"롤러코스터",z:1,p:.5},{k:"잔잔함",a:.5,b:.5,p:.5,s:.5}];
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const step5=(a,b)=>5*rnd(Math.ceil(a/5),Math.floor(b/5));
-function pickNews(id,dir,used){const L=NEWS[id]||NEWS.food;let c=L.map((x,i)=>i).filter(i=>L[i][1]===dir&&!used.includes(i));if(!c.length)c=L.map((x,i)=>i).filter(i=>L[i][1]===dir);const i=c[rnd(0,c.length-1)];used.push(i);return i}
+// 최근 판에 나온 소식은 되도록 피한다(같은 반이 여러 판 할 때 "아까 본 힌트" 줄이기). 회사마다 최근 10개 기억
+function recentNews(){try{return JSON.parse(localStorage.getItem("classStock.recentNews"))||{}}catch(e){return {}}}
+function pickNews(id,dir,used){const L=NEWS[id]||NEWS.food,rc=(recentNews()[id])||[],ok=i=>L[i][1]===dir;
+ let c=L.map((x,i)=>i).filter(i=>ok(i)&&!used.includes(i)&&!rc.includes(i));if(!c.length)c=L.map((x,i)=>i).filter(i=>ok(i)&&!used.includes(i));if(!c.length)c=L.map((x,i)=>i).filter(ok);
+ const i=c[rnd(0,c.length-1)];used.push(i);return i}
 // 각본 만들기: R라운드, 회사 목록 → {y0, ids, past:{id:[5]}, yr:{id:[{n,d,c,tw}]}, shape:{id}}
 function makeScn(R,stocks,y0,dbl){const shapes=shuffle(SHAPES.slice());const yr={},past={},shape={};
  stocks.forEach((s,k)=>{const sh=shapes[k%shapes.length],used=[],L=NEWS[s.id]?s.id:DEF_STOCKS[k%6].id;shape[s.id]=sh.k;
@@ -3069,6 +3114,7 @@ function makeScn(R,stocks,y0,dbl){const shapes=shuffle(SHAPES.slice());const yr=
  stocks.forEach(s=>{let pr=s.p;yr[s.id].forEach((x,i)=>{const m=dbl!==false&&i===R-1?2:1;
   if(x.d!==0){let c=x.c;for(let k=0;k<40&&pPrice(pr,c*m)===pr;k++)c+=5*x.d;if(c*m<=-100)c=Math.round(-90/m);x.c=c}
   const np=pPrice(pr,x.c*m);x.p0=pr;x.p1=np;x.e=Math.round((np/pr-1)*1000)/10;pr=np})});
+ try{const rc=recentNews();ids.forEach(id=>{const L=yr[id][0]&&yr[id][0].L;if(!L)return;rc[L]=(rc[L]||[]).concat(yr[id].map(x=>x.n)).slice(-10)});localStorage.setItem("classStock.recentNews",JSON.stringify(rc))}catch(e){}
  return {y0,R,ids,past,yr,shape,dbl:dbl!==false,v:2}}
 // 가격 반올림: 1,000원 이상은 100원, 그 아래는 10원 단위, 최저 10원
 const rPrice=v=>Math.max(10,v>=1000?Math.round(v/100)*100:Math.round(v/10)*10);
@@ -3079,9 +3125,9 @@ function newsText(x){return x?NEWS[x.L][x.n][0]:""}
 // 그 해 실제 등락(%): 미리 계산한 가격 길이 있으면 그것, 없으면(예전 판) 지금 가격으로 계산
 function effPct(scn,id,r,m){const x=yrOf(scn,id,r);if(!x)return 0;if(x.e!=null)return x.e;const pr=S&&S.price?S.price[id]:5000;return (pPrice(pr,x.c*(m||1))/pr-1)*100}
 function dirWord(c){return c>=40?"크게 오른다":c>0?"오른다":c<=-40?"크게 내린다":c<0?"내린다":"거의 그대로다"}
-// 힌트 글: 1단계 = 소식만, 2단계 = 소식 + 오를지 내릴지
+// 힌트 글: 1단계 = 소식만, 2단계 = 소식 + 해설(오른다/내린다는 말 없이, 읽으면 알 수 있게)
 function hintText(scn,st,r,lv,m){const x=yrOf(scn,st.id,r);if(!x)return "";const t=newsText(x);
- if(lv===1)return `“${t}”`;const c=effPct(scn,st.id,r,m);return `“${t}” → ${x.tw?TWIST[x.d]+", ":""}${jo(st.name,"은","는")} 올해 ${dirWord(c)}`}
+ if(lv===1)return `“${t}”`;const c=effPct(scn,st.id,r,m);return `“${t}” ${explText(x,c)}`}
 const hintCost=lv=>{const h=(S?S.cfg:cfg).hint||[1,3];return +h[lv-1]||0};
 /* 지난 흐름 그래프 (시작 전 화면) */
 function histChart(vals,y0,w,h){const mn=Math.min(...vals)*.9,mx=Math.max(...vals)*1.05,n=vals.length,x=i=>14+i*(w-28)/(n-1),y=p=>h-10-(p-mn)/(mx-mn||1)*(h-24);
@@ -3126,6 +3172,55 @@ function applyYear(to){const R=ranked();S.rankPrev={};R.forEach(x=>S.rankPrev[x.
  S.roll=1;S.base={...S.price};
  for(const s of S.stocks){const np=to[s.id];S.chg[s.id]=(np/S.price[s.id]-1)*100;S.price[s.id]=np;S.hist[s.id].push(np)}
  save()}
+
+// 12-18 학생 의견: 해마다 일부 회사 소식은 칠판에 무료로 공개(추측 실마리). 시나리오에서 정해지므로 새로고침·인쇄해도 같다
+function pubNews(scn,r,n){if(!scn||!scn.yr)return [];const ids=(scn.ids||Object.keys(scn.yr)).filter(id=>scn.yr[id]&&scn.yr[id].length);n=Math.min(n==null?2:n,ids.length);if(!n)return [];
+ // 해마다 다른 회사: 회사를 섞어 차례로 2개씩 → 몇 해 동안 모든 회사가 한 번씩, 바로 앞 해와는 안 겹치게
+ let h=(scn.y0||0)*131;ids.forEach(id=>{const x=scn.yr[id][0];h=(h*31+(x.n||0)*17+(x.L||"").length)>>>0});
+ const per=Math.floor(ids.length/n)||1,seq=[];let prev=[];
+ for(let k=0;seq.length<r;k++){let hh=(h+k*7919)>>>0;const a=ids.slice();for(let i=a.length-1;i>0;i--){hh=(hh*1103515245+12345)>>>0;const j=hh%(i+1);[a[i],a[j]]=[a[j],a[i]]}
+  if(prev.length){const q=a.filter(id=>!prev.includes(id));a.length=0;a.push(...q,...prev.filter(id=>ids.includes(id)))}
+  for(let t=0;t<per&&seq.length<r;t++){prev=a.slice(t*n,t*n+n);seq.push(prev)}}
+ return seq[r-1]}
+// 12-19 선생님: 칠판 공개 뉴스는 1단계 힌트와 겹치지 않게 '기사' 따로. 올해 소식의 분위기(겉보기 방향)를 흐릿하게 비춘다
+// ART[회사][방향 1/-1/0] = [[제목, 본문], ...]
+const ART={
+ food:{"1":[["라면 업계, 올해 '수출 효자' 될까","증권가에서는 해외 판매가 늘 것이라는 전망이 나온다. 해든푸드 공장도 주말까지 돌아가는 중."],["마트 라면 코너, 요즘 빈 칸이 많다","점원들은 \"들여놓기가 무섭게 팔린다\"고 말한다. 식품 회사들의 표정이 밝다."],["식품주에 쏠리는 눈길","투자자 모임에서 해든푸드 이야기가 자주 나온다. \"올해는 다르다\"는 말도."]],
+  "-1":[["식품 회사들 '원가 걱정'에 한숨","재료를 사는 데 드는 돈이 계속 늘고 있다. 해든푸드도 대책 회의를 열었다."],["라면 판매대 앞, 발길이 뜸해져","손님들이 다른 먹거리를 찾고 있다는 이야기가 나온다."],["해든푸드 직원들 '올해는 쉽지 않다'","회사 안에서 조심스러운 분위기가 감지된다."]],
+  "0":[["해든푸드, 올해는 '평소처럼'","특별한 계획 없이 하던 일을 이어 간다고 밝혔다."],["라면 시장 '큰 변화 없을 것'","전문가들은 조용한 한 해를 예상한다."],["식품 업계 소식, 이번엔 잠잠","눈에 띄는 발표가 없는 가운데 관심이 다른 업종으로."]]},
+ snack:{"1":[["편의점 앞 줄이 길어졌다","저녁 시간 모아마트 매장마다 손님이 붐빈다는 제보가 이어진다."],["유통 업계 '올해는 기대해 볼 만'","모아마트 관계자는 \"준비한 게 많다\"며 웃었다."],["모아마트 점장들 '물건이 모자라요'","재고를 더 달라는 요청이 본사에 쏟아지고 있다."]],
+  "-1":[["편의점 업계 '버티기' 들어가나","비용이 늘고 손님은 줄었다는 하소연이 들린다."],["모아마트 점주 모임 '걱정 크다'","가게 문을 일찍 닫는 곳도 생기고 있다."],["유통주, 투자자들 고개 갸웃","올해 실적이 기대에 못 미칠 수 있다는 분석이 나왔다."]],
+  "0":[["모아마트, 큰 변화 없이 한 해 시작","새 사업보다 지금 매장 관리에 힘쓴다고 밝혔다."],["편의점 업계 '조용한 출발'","특별한 소식 없이 연초를 보내고 있다."],["유통 업계 전문가 '지켜보자'","좋다고도 나쁘다고도 하기 어렵다는 평가."]]},
+ sports:{"1":[["운동장마다 사람이 늘었다","주말 공원과 체육관이 북적인다. 다온스포츠 매장도 덩달아 바빠졌다."],["스포츠 용품 '올해 대목' 기대","업계에서는 큰 행사가 판매를 끌어올릴 것으로 본다."],["다온스포츠 신발, 학생들 사이 화제","SNS에 착용 사진이 잇따라 올라오고 있다."]],
+  "-1":[["스포츠 용품 업계에 먹구름","관계자들은 \"올해는 쉽지 않을 것\"이라며 말을 아꼈다."],["다온스포츠 매장 '한산'","평일 낮 매장을 찾는 손님이 눈에 띄게 줄었다."],["운동 열기 식었나","체육관 회원 등록이 예년만 못하다는 이야기가 나온다."]],
+  "0":[["다온스포츠 '하던 대로'","올해도 기존 제품 위주로 판매한다고 밝혔다."],["스포츠 용품 시장 잔잔","큰 행사도, 큰 사고도 없는 한 해가 예상된다."],["업계 '특별한 이슈 없다'","전문가들은 관망하는 분위기."]]},
+ study:{"1":[["반도체 공장 불이 꺼지지 않는다","누리반도체 공장이 밤낮없이 돌아가고 있다는 소식."],["전자 업계 '주문 전화가 끊이지 않아'","누리반도체 영업팀이 바빠졌다는 후문."],["기술주에 쏠리는 관심","투자 전문가들이 반도체를 올해의 주목할 업종으로 꼽았다."]],
+  "-1":[["반도체 업계 '숨 고르기'","창고에 쌓인 물건이 늘고 있다는 이야기가 나온다."],["누리반도체 회의실 불, 밤늦게까지","어려운 상황을 헤쳐 나갈 방법을 찾고 있다고."],["전자 업계 '올해는 조심'","전문가들은 무리한 기대를 경계하라고 조언한다."]],
+  "0":[["누리반도체 '연구에 집중'","당장 큰 발표보다는 내실을 다지겠다고 밝혔다."],["반도체 시장 '보합' 전망","오르지도 내리지도 않을 것이라는 의견이 많다."],["전자 업계 조용한 연초","새 소식을 기다리는 분위기."]]},
+ trip:{"1":[["공항 출국장, 다시 붐빈다","여행 가방을 든 사람들로 아침부터 북적였다."],["항공 업계 '하늘길 활짝' 기대","푸른항공 관계자는 \"비행기가 모자랄 정도\"라고 말했다."],["여행 예약 사이트 접속 폭주","항공권 검색이 크게 늘었다는 통계가 나왔다."]],
+  "-1":[["항공 업계 '비상 경영' 검토","푸른항공이 비용을 줄일 방법을 찾고 있다는 소식."],["공항이 한산해졌다","출국장 대기 줄이 눈에 띄게 짧아졌다."],["여행 업계 '예약 취소 문의 늘어'","고객센터 전화가 바빠졌다고 한다."]],
+  "0":[["푸른항공 '올해도 정상 운항'","특별한 변화 없이 노선을 유지한다."],["항공 업계 '평년 수준' 전망","여행객 수가 작년과 비슷할 것으로 보인다."],["하늘길 소식 잠잠","업계에 큰 이슈가 없는 연초."]]},
+ fest:{"1":[["별빛엔터 연습실, 새벽까지 불빛","큰 일을 앞두고 바쁘게 준비 중이라는 후문."],["엔터 업계 '올해 큰 거 온다'","팬들 사이에 기대감이 퍼지고 있다."],["별빛엔터 공식 계정 팔로워 급증","해외 팬들의 댓글이 크게 늘었다."]],
+  "-1":[["엔터 업계에 찬바람","별빛엔터 관계자들이 말을 아끼고 있다."],["팬 커뮤니티 분위기 '뒤숭숭'","걱정하는 글이 부쩍 늘었다."],["별빛엔터 '올해 계획 다시 짠다'","예정된 일정 일부를 바꿀 수 있다고 밝혔다."]],
+  "0":[["별빛엔터 '차분히 준비'","올해는 큰 발표 없이 조용히 보낼 예정."],["엔터 업계 '쉬어 가는 해'","굵직한 일정이 많지 않다는 분석."],["별빛엔터 소식, 이번엔 잠잠","팬들은 다음 소식을 기다리는 중."]]}};
+function pubArt(scn,r,id){const x=yrOf(scn,id,r);if(!x)return null;const L=ART[x.L]||ART.food,N=NEWS[x.L]&&NEWS[x.L][x.n],d=N?String(N[1]):"0",a=L[d]||L["0"];
+ const i=((x.n||0)*7+r*3+(scn.y0||0))%a.length;return a[i]}
+
+// 12-20 선생님: 2단계는 '오른다/내린다' 대신 해설(그래서 회사에 무슨 일이 생기는지). NEWS와 같은 순서
+const EXPL={"food": ["해외 주문이 밀려 공장을 쉬지 않고 돌려도 물건이 모자랄 정도다.", "여름 상품이 불티나게 팔려 올해 매출이 크게 늘 것으로 보인다.", "새로운 큰 시장이 열려 파는 양이 몇 배로 늘어날 수 있다.", "재료값이 싸져서 라면 한 봉지를 팔 때 남는 돈이 늘었다.", "더 많이 만들어 더 많이 팔 수 있게 됐고, 주문도 이미 잡혀 있다.", "광고가 나간 뒤 매장에서 이 회사 제품을 찾는 사람이 늘었다.", "간편하게 먹는 음식을 찾는 사람이 늘어 손님이 계속 늘고 있다.", "라면 값을 올리기도 어려워 한 봉지를 팔 때 남는 돈이 크게 줄었다.", "믿고 먹던 손님들이 등을 돌리고 마트에서도 물건을 빼고 있다.", "라면을 찾는 사람이 줄어 팔리는 양이 눈에 띄게 줄었다.", "손님을 뺏기지 않으려면 값을 내려야 해서 남는 돈이 줄어든다.", "공장을 한동안 멈추고 고쳐야 해서 만들 수 있는 양이 줄었다.", "해외로 팔던 길이 막혀 매출이 크게 줄 것으로 보인다.", "오래 사 먹던 손님들이 다른 회사 제품으로 옮겨 가고 있다.", "사는 사람은 있지만 원래 제품을 덜 사는 정도라 전체 매출은 비슷하다.", "새 대표도 지금까지 해 오던 방식을 그대로 이어 가겠다고 밝혔다."], "snack": ["도시락을 사러 일부러 찾아오는 손님이 늘어 매장마다 매출이 올랐다.", "혼자 사는 사람은 가까운 편의점에서 자주 장을 봐 손님이 늘고 있다.", "여행길 휴게소와 관광지 매장에 손님이 몰려 연휴 매출이 크게 늘었다.", "가게를 지키는 데 드는 돈이 줄어 같은 매출로도 더 많이 남는다.", "빵을 사러 온 손님이 다른 물건까지 함께 사 가고 있다.", "외국에서도 돈을 벌 수 있게 돼 회사의 덩치가 커질 것으로 보인다.", "마트가 쉬는 날 손님들이 가까운 편의점으로 발길을 돌리고 있다.", "점원들에게 주는 돈이 늘어 가게마다 남는 돈이 줄었다.", "집에서 주문하는 사람이 늘어 편의점에 오는 손님이 줄고 있다.", "가게 자리 값으로 나가는 돈이 늘어 문을 닫는 매장도 생기고 있다.", "손님이 여러 가게로 나뉘어 매장 한 곳의 매출이 줄었다.", "믿고 사던 손님들이 다른 편의점으로 가고 있다.", "사람들이 꼭 필요한 것만 사서 간식·음료 매출이 줄었다.", "진열대가 비어 손님이 사고 싶어도 못 사는 일이 잦아졌다.", "간판만 바뀌었을 뿐 파는 물건과 손님 수는 그대로다.", "가입하는 사람은 있지만 매출에 큰 차이는 없을 것이라는 평가다."], "sports": ["유니폼과 축구공을 사려는 사람이 늘어 매장이 붐빈다.", "선수들이 쓰던 용품이 화제가 돼 따라 사는 사람이 늘었다.", "러닝화와 운동복이 날개 돋친 듯 팔리고 있다.", "그 선수가 신는 축구화를 사려는 팬들이 전 세계에서 몰리고 있다.", "학교마다 체육 용품을 새로 사야 해서 큰 주문이 들어오고 있다.", "다른 회사는 따라 만들 수 없어 이 회사 운동화만 찾는 사람이 늘었다.", "클라이밍 신발과 장비가 새로운 인기 상품이 됐다.", "회사 이미지가 나빠져 광고를 멈추고 불매 이야기까지 나온다.", "물건을 만들지 못해 팔 수 있는 양이 크게 줄었다.", "밖에서 운동하는 사람이 줄어 용품을 사는 사람도 줄었다.", "손님들이 새로 들어온 브랜드로 옮겨 가 매출이 줄고 있다.", "팔았던 신발을 돌려받고 바꿔 줘야 해서 큰돈이 나가게 됐다.", "경기가 없으니 응원 용품과 유니폼을 사는 사람이 줄었다.", "집에 있는 시간이 늘어 운동 용품을 사는 사람이 줄었다.", "로고만 바뀌었을 뿐 파는 물건은 그대로라 매출 변화는 없을 것 같다.", "사무실만 옮기는 것이라 물건을 만들고 파는 데는 변화가 없다."], "study": ["데이터센터마다 칩이 잔뜩 필요해 주문이 줄을 서고 있다.", "새 폰마다 이 회사 칩이 들어가 주문이 늘었다.", "다른 회사보다 앞선 기술이라 비싼 값에도 사겠다는 곳이 많다.", "정부가 공장 짓는 돈을 도와줘 적은 돈으로 더 크게 키울 수 있게 됐다.", "차 한 대에 들어가는 칩이 많아 새 손님이 크게 늘었다.", "경쟁 회사가 물건을 못 만드는 동안 주문이 이쪽으로 몰리고 있다.", "오랫동안 꾸준히 팔 곳이 정해져 앞으로 벌 돈이 든든해졌다.", "만든 칩이 안 팔려 창고에 쌓이고 값까지 내려 남는 돈이 줄었다.", "큰 손님 나라에 팔 길이 좁아져 매출이 줄 것으로 보인다.", "공장이 멈춘 동안 만들지 못한 만큼 팔 물건도 줄었다.", "새 칩 개발이 늦어지고 경쟁사가 따라올 것이라는 걱정이 커졌다.", "폰이 덜 팔리니 폰에 들어갈 칩 주문도 줄었다.", "칩을 만드는 재료값이 올라 하나 팔 때 남는 돈이 줄었다.", "외국에 팔고 받은 돈을 바꾸면 예전보다 적어져 이익이 줄었다.", "이름만 바뀌었을 뿐 연구하는 내용과 사람은 그대로다.", "특별한 발표 없이 지난해 계획을 그대로 이어 가기로 했다."], "trip": ["그동안 못 갔던 여행을 떠나려는 사람이 한꺼번에 몰리고 있다.", "비행기 연료값이 싸져서 같은 비행으로 훨씬 많이 남길 수 있게 됐다.", "비싼 항공권을 팔 수 있는 새 하늘길이 열렸다.", "한국에 오려는 외국인이 늘어 비행기 좌석이 꽉 차고 있다.", "비행기와 노선이 늘고 경쟁자는 줄어 손님을 더 많이 태울 수 있다.", "빈자리 없이 비행기를 띄우니 남는 돈이 크게 늘었다.", "비행기를 띄울 수 있는 곳이 늘어 운항 횟수를 늘릴 수 있게 됐다.", "여행을 갈 수 없게 돼 비행기 대부분이 공항에 서 있다.", "연료값이 크게 올라 비행기를 띄울수록 남는 돈이 줄었다.", "비행기를 고치는 동안 띄우지 못해 손님을 태울 수 없다.", "해외여행 비용이 비싸져 여행을 미루는 사람이 늘었다.", "비행기가 자주 뜨지 못해 표를 환불해 주는 일이 늘었다.", "비행기를 몰 사람이 없어 운항이 줄어들 수 있다.", "손님을 뺏기지 않으려면 값을 내려야 해서 남는 돈이 줄어든다.", "메뉴만 바뀌었을 뿐 손님 수와 운항에는 변화가 없다.", "옷만 바뀌었을 뿐 항공권 판매에는 영향이 없을 것이라는 평가다."], "fest": ["극장에 걸리면 표 판매로 큰돈이 들어올 것으로 보인다.", "전 세계에서 음원과 앨범이 팔리고 공연 문의가 쏟아지고 있다.", "공연마다 표가 다 팔려 큰 수입이 확실해졌다.", "드라마를 판 돈이 한꺼번에 들어오고 해외 팬도 늘고 있다.", "새로운 인기 그룹이 생겨 앞으로 벌 돈이 늘 것으로 보인다.", "공연장에 못 온 팬들까지 표를 사서 수입이 늘었다.", "해외에 음반을 팔 길이 넓어져 매출이 늘 것으로 보인다.", "가장 인기 있는 그룹이 흔들려 팬들이 떠날까 걱정이 크다.", "광고와 방송이 줄줄이 취소되고 있다.", "만드는 데 쓴 큰돈을 되찾지 못하게 됐다.", "돈을 내고 듣는 사람이 줄어 음원 수입이 줄었다.", "예정된 공연이 취소돼 들어올 돈이 사라졌다.", "히트곡을 만들던 사람이 떠나 다음 앨범이 걱정이다.", "팬들이 실망해 앨범 판매와 회사 이미지가 함께 나빠졌다.", "연습 환경만 좋아졌을 뿐 당장 수입이 늘지는 않는다.", "홈페이지만 새로 꾸몄을 뿐 회사 사정은 그대로다."]};
+// 반전 해의 까닭: 실제 방향(x.d) 기준. 2단계를 산 모둠은 속지 않는다
+const TWX={"-1":["그런데 이미 다들 알던 소식이라 주가에 반영돼 있었고, 생각보다 별것 아니라는 실망에 팔려는 사람이 늘고 있다.","그런데 이 일을 준비하느라 쓴 돈이 예상보다 훨씬 커서 남는 돈은 오히려 줄 거라는 분석이 나왔다.","그런데 전문가들은 이미 기대가 너무 커져서 실제 성적이 그 기대를 넘기 어렵다고 본다."],
+ "1":["그런데 조사해 보니 걱정보다 피해가 훨씬 작아, 싸졌을 때 사 두려는 사람이 몰리고 있다.","그런데 경쟁 회사들이 더 큰 피해를 입어 손님이 오히려 이쪽으로 옮겨 오고 있다.","그런데 회사가 재빨리 대책을 내놓아 오히려 믿을 만하다는 평가가 늘었다."]};
+function explText(x,c){if(!x)return "";const L=EXPL[x.L]||EXPL.food;let t=L[x.n]||"";
+ if(x.tw)t+=" "+TWX[String(x.d)][(x.n||0)%3];
+ if(x.big)t+=" 업계에서는 몇 년에 한 번 올까 말까 한 기회라는 말까지 나온다.";else if(Math.abs(c)>=40)t+=" 그 영향이 꽤 클 것이라는 전망이 많다.";
+ return t}
+// 시험용: 2단계 글이 가리키는 방향(반전이면 실제 방향, 아니면 소식 방향)
+function hintDir(scn,id,r){const x=yrOf(scn,id,r);if(!x)return 0;return x.tw?x.d:NEWS[x.L][x.n][1]}
+
+// 12-20 선생님: 소식이 판마다 겹치지 않게 회사마다 16개 더(뒤에 붙여 예전 번호는 그대로)
+;(function(){const M={"food": [["유명 요리 유튜버가 '인생 라면'으로 소개", 1, 15, 40, "영상이 퍼진 뒤 그 라면을 사려는 사람이 몰려 마트마다 품절이다."], ["군대·학교 급식 납품 계약 따내", 1, 10, 30, "해마다 정해진 양을 꾸준히 팔 곳이 생겨 매출이 든든해졌다."], ["새 포장 기술로 유통기한 두 배", 1, 10, 25, "멀리 있는 나라까지 보낼 수 있게 돼 팔 수 있는 곳이 넓어졌다."], ["K-푸드 열풍, 해외 마트에 한국 코너", 1, 20, 50, "외국 손님들이 한국 라면을 장바구니에 담기 시작했다."], ["경쟁 회사 공장 화재로 생산 멈춰", 1, 15, 40, "경쟁 제품이 진열대에서 사라져 손님이 이 회사 제품으로 옮겨 왔다."], ["캠핑 인기, 컵라면 판매 쑥", 1, 10, 25, "주말마다 캠핑장에 가는 사람이 늘어 간편식이 잘 팔리고 있다."], ["자동화 공장으로 인건비 절감", 1, 10, 30, "같은 양을 만드는 데 드는 돈이 줄어 한 봉지를 팔 때 남는 돈이 늘었다."], ["나트륨 많은 음식에 경고 문구 의무화", -1, 10, 25, "건강을 걱정한 사람들이 라면을 덜 사기 시작했다."], ["대표 제품 표절 소송에서 패소", -1, 15, 35, "큰돈을 물어 줘야 하고 인기 제품 이름도 바꿔야 할 처지다."], ["배달 앱 수수료 인상", -1, 10, 20, "배달로 파는 음식마다 떼이는 돈이 늘어 남는 돈이 줄었다."], ["물류 창고 화재", -1, 15, 35, "쌓아 둔 물건이 타 버려 한동안 가게에 보낼 물건이 모자란다."], ["해외 공장 근로자 파업", -1, 10, 30, "공장이 멈춰 해외에 팔 물건을 만들지 못하고 있다."], ["가짜 원산지 표시 적발", -1, 20, 40, "속았다고 느낀 손님들이 등을 돌리고 벌금까지 내게 됐다."], ["포장 용기 값 급등", -1, 10, 20, "컵라면 용기 값이 올라 하나 팔 때 남는 돈이 줄었다."], ["공식 홈페이지에 레시피 코너 개설", 0, 0, 0, "구경하는 사람은 늘었지만 라면이 더 팔릴 일은 아니다."], ["회사 창립 기념 행사 개최", 0, 0, 0, "직원들끼리 축하하는 행사일 뿐 회사 사정은 그대로다."]], "snack": [["반값 택배 서비스 시작", 1, 10, 30, "택배를 보내러 온 손님이 간식과 음료까지 사 가고 있다."], ["학교 앞 매장에 공부방 공간 마련", 1, 10, 20, "학생 손님이 오래 머물며 이것저것 사 가 매출이 늘었다."], ["자체 브랜드 과자 대박", 1, 15, 40, "직접 만든 상품이라 다른 회사 물건보다 하나 팔 때 더 많이 남는다."], ["주유소 편의점 500곳 인수", 1, 15, 35, "매장 수가 한꺼번에 늘어 파는 곳이 크게 넓어졌다."], ["올림픽 응원 상품 품절", 1, 10, 25, "경기 날마다 응원하며 먹을 간식을 사려는 손님이 몰렸다."], ["배달 앱과 손잡고 30분 배달", 1, 10, 30, "가게에 오지 않는 손님에게도 물건을 팔 수 있게 됐다."], ["택시 기사 쉼터 운영 계약", 1, 10, 20, "밤에도 꾸준히 찾아오는 손님이 생겨 늦은 시간 매출이 늘었다."], ["무더기 정전으로 냉장 식품 폐기", -1, 10, 25, "상한 음식을 버려야 해서 큰 손해를 봤다."], ["담배·주류 판매 규제 강화", -1, 10, 30, "많이 팔리던 물건을 팔기 어려워져 매출이 줄었다."], ["본사와 점주 갈등 격화", -1, 15, 35, "가게 주인들이 본사 물건을 받지 않겠다고 나서 판매가 줄고 있다."], ["카드 결제 수수료 인상", -1, 10, 20, "물건을 팔 때마다 떼이는 돈이 늘어 남는 돈이 줄었다."], ["개인 정보 유출 사고", -1, 15, 35, "회원 정보가 새어 나가 손님들이 회원 카드를 해지하고 있다."], ["경쟁사 무인 매장 대거 개점", -1, 10, 25, "값이 싼 무인 매장으로 손님이 옮겨 가고 있다."], ["폭설로 배송 트럭 발 묶여", -1, 10, 20, "며칠 동안 물건이 들어오지 않아 팔 것이 없었다."], ["매장 조명을 밝은 색으로 교체", 0, 0, 0, "가게가 조금 환해졌을 뿐 손님 수는 그대로다."], ["직원 유니폼 새로 디자인", 0, 0, 0, "보기에는 새로워졌지만 매출과는 상관이 없다."]], "sports": [["국민 예능에 운동복 협찬", 1, 10, 30, "방송을 본 사람들이 출연자가 입은 옷을 따라 사고 있다."], ["학교 운동회 단체복 주문 몰려", 1, 10, 20, "단체 주문이 한꺼번에 들어와 공장이 바쁘게 돌아가고 있다."], ["가벼운 신소재 공 개발", 1, 15, 40, "프로 리그 공식 공으로 뽑혀 전 세계 경기장에서 쓰이게 됐다."], ["건강 앱과 손잡고 걷기 대회", 1, 10, 25, "대회 참가자들이 운동화와 운동복을 새로 사고 있다."], ["해외 축구 명문 팀 유니폼 계약", 1, 20, 50, "전 세계 팬들이 그 팀 유니폼을 사면 이 회사가 돈을 번다."], ["실내 체육관 체인과 장비 계약", 1, 10, 30, "체육관마다 운동 기구를 새로 들여놓아 큰 주문이 들어왔다."], ["초등학생 사이 줄넘기 열풍", 1, 10, 20, "줄넘기와 운동화를 사려는 가족 손님이 늘었다."], ["가짜 상품이 인터넷에 넘쳐", -1, 10, 30, "값싼 가짜를 사는 사람이 많아 진짜 제품이 덜 팔린다."], ["원단 값 폭등", -1, 10, 25, "옷 한 벌을 만드는 데 드는 돈이 늘어 남는 돈이 줄었다."], ["간판 모델 선수 은퇴", -1, 10, 30, "그 선수 덕분에 팔리던 제품의 인기가 식고 있다."], ["운동화 공장 아동 노동 의혹", -1, 20, 40, "불매 운동이 번지고 큰 가게들이 물건을 빼고 있다."], ["올림픽 국가대표 성적 부진", -1, 10, 20, "응원 열기가 식어 응원복과 용품이 덜 팔렸다."], ["물류 센터 이전 실패로 배송 지연", -1, 10, 25, "주문한 물건이 늦게 와 손님들이 다른 곳으로 가고 있다."], ["미세 먼지 심한 날 계속", -1, 10, 25, "밖에서 운동하는 사람이 줄어 야외 운동 용품이 안 팔린다."], ["매장 음악 플레이리스트 교체", 0, 0, 0, "분위기만 바뀌었을 뿐 물건이 더 팔리지는 않는다."], ["사내 축구 대회 개최", 0, 0, 0, "직원 행사일 뿐 회사 실적과는 상관이 없다."]], "study": [["로봇 회사와 칩 공동 개발", 1, 15, 40, "로봇이 늘어날수록 이 회사 칩이 들어갈 자리가 많아진다."], ["전기를 반만 쓰는 칩 개발", 1, 20, 50, "전기값을 아끼려는 회사들이 비싸도 이 칩을 사겠다고 나섰다."], ["게임기 새 모델에 칩 독점 공급", 1, 15, 35, "게임기가 팔릴 때마다 이 회사 칩도 함께 팔린다."], ["해외 대형 공장 완공", 1, 10, 30, "만들 수 있는 칩이 크게 늘어 밀린 주문을 다 받을 수 있게 됐다."], ["경쟁사 칩 결함으로 대량 반품", 1, 15, 40, "믿을 수 있는 칩을 찾는 손님이 이 회사로 옮겨 오고 있다."], ["우주 위성 회사에 부품 공급", 1, 10, 30, "비싸게 팔 수 있는 새 손님이 생겼다."], ["대학과 손잡고 인재 양성", 1, 10, 20, "좋은 기술자를 꾸준히 뽑을 수 있어 개발 속도가 빨라질 것으로 본다."], ["가뭄으로 공장 물 부족", -1, 10, 30, "칩을 씻을 물이 모자라 공장을 다 돌리지 못하고 있다."], ["핵심 기술 해외 유출 사건", -1, 15, 40, "경쟁 회사가 같은 칩을 싸게 만들 수 있게 될까 걱정이 크다."], ["새 칩 출시 1년 늦어져", -1, 10, 30, "팔려고 준비한 물건이 제때 나오지 않아 손님을 놓치고 있다."], ["컴퓨터 판매 3년째 감소", -1, 10, 25, "컴퓨터에 들어갈 칩 주문이 계속 줄고 있다."], ["경쟁국이 반값 칩 대량 생산", -1, 15, 35, "싼 칩에 손님을 빼앗기지 않으려면 값을 내려야 한다."], ["공장 가스 누출 사고", -1, 15, 30, "조사하는 동안 공장 일부를 멈춰야 한다."], ["큰 손님 회사가 칩을 직접 만들기로", -1, 15, 40, "가장 많이 사 가던 회사가 더는 칩을 사지 않게 될 수 있다."], ["회사 마스코트 캐릭터 공개", 0, 0, 0, "귀엽다는 반응이지만 칩 판매와는 상관이 없다."], ["새 사장 취임식", 0, 0, 0, "새 사장도 지금 계획을 그대로 이어 가겠다고 밝혔다."]], "trip": [["무비자 입국 나라 크게 늘어", 1, 15, 40, "비자 없이 갈 수 있는 나라가 늘어 여행을 떠나는 사람이 많아졌다."], ["유명 축제 공식 항공사로 선정", 1, 10, 30, "축제를 보러 가는 사람들이 이 항공사 표를 먼저 사고 있다."], ["연료를 덜 쓰는 새 비행기 도입", 1, 10, 30, "같은 거리를 날아도 연료값이 덜 들어 남는 돈이 늘었다."], ["화물 운송 주문 폭발", 1, 15, 40, "손님뿐 아니라 짐을 실어 나르는 일로도 큰돈을 벌고 있다."], ["수학여행 단체 예약 몰려", 1, 10, 25, "학교마다 단체로 표를 사 가 빈자리가 사라졌다."], ["해외 유명 관광지 새로 개장", 1, 10, 30, "그곳에 가려는 사람이 늘어 노선 비행기가 꽉 찼다."], ["마일리지 제도 크게 개편", 1, 10, 20, "단골손님이 다른 항공사로 가지 않고 이 회사 표를 사게 됐다."], ["화산 폭발로 하늘길 막혀", -1, 15, 35, "화산재 때문에 여러 노선이 한동안 비행기를 띄울 수 없다."], ["공항 사용료 크게 인상", -1, 10, 20, "비행기를 띄울 때마다 내는 돈이 늘어 남는 돈이 줄었다."], ["기내 서비스 불만 폭주", -1, 10, 25, "실망한 손님들이 다음에는 다른 항공사를 타겠다고 한다."], ["고속 열차 새 노선 개통", -1, 10, 25, "가까운 도시는 열차로 가는 사람이 늘어 비행기 손님이 줄었다."], ["관제 시스템 고장으로 무더기 결항", -1, 10, 30, "표 값을 돌려주고 손님에게 사과하느라 큰돈이 나갔다."], ["정비 기록 조작 적발", -1, 20, 40, "안전이 걱정된 손님들이 표를 취소하고 벌금도 내게 됐다."], ["경기 불황에 출장 줄어", -1, 10, 25, "회사들이 출장을 줄여 비싼 좌석을 사는 손님이 줄었다."], ["공항 라운지 의자 교체", 0, 0, 0, "편해졌다는 반응이지만 표가 더 팔릴 일은 아니다."], ["비행기 날개 색깔 변경", 0, 0, 0, "보기에는 새로워졌지만 운항과는 상관이 없다."]], "fest": [["대표 그룹 군 제대 후 복귀", 1, 15, 40, "오래 기다린 팬들이 공연과 앨범에 지갑을 열 준비를 하고 있다."], ["게임 회사와 캐릭터 협업", 1, 10, 30, "게임에 소속 가수가 나오면서 새 팬과 새 수입이 생겼다."], ["팬 플랫폼 유료 회원 급증", 1, 10, 30, "매달 돈을 내는 팬이 늘어 꾸준한 수입이 생겼다."], ["예능 프로그램 해외 수출", 1, 10, 25, "프로그램을 판 돈이 들어오고 소속 연예인도 해외에 알려지고 있다."], ["새 오디션 프로그램 시청률 1위", 1, 15, 40, "방송에서 뽑힌 그룹이 데뷔하면 큰 인기를 끌 것으로 보인다."], ["캐릭터 굿즈 판매 대박", 1, 10, 30, "인형과 문구가 불티나게 팔려 음악 말고도 돈을 벌고 있다."], ["세계 최대 음악 축제 초청", 1, 15, 35, "전 세계 사람들이 보는 무대에 서서 팬이 크게 늘 것으로 보인다."], ["공연장 안전사고", -1, 15, 35, "공연이 줄줄이 미뤄지고 피해를 갚아 줘야 한다."], ["소속 배우 재계약 거부", -1, 10, 30, "가장 인기 있는 배우가 다른 회사로 떠나게 됐다."], ["앨범 판매량 조작 의혹", -1, 15, 35, "팬과 방송국의 믿음이 흔들려 활동이 줄어들고 있다."], ["해외 투어 비용 폭등", -1, 10, 25, "공연을 할수록 드는 돈이 커져 남는 돈이 줄었다."], ["표 사재기 업자 기승", -1, 10, 20, "진짜 팬들이 표를 못 구해 불만이 커지고 회사 이미지가 나빠졌다."], ["드라마 촬영 중단", -1, 10, 30, "방송 날짜를 못 맞춰 받기로 한 돈을 받지 못하게 됐다."], ["팬 커뮤니티 운영 실수로 반발", -1, 10, 20, "화난 팬들이 앨범 구매를 멈추자고 나섰다."], ["회사 로비 새 단장", 0, 0, 0, "건물이 깔끔해졌을 뿐 회사 수입은 그대로다."], ["직원 체육 대회 개최", 0, 0, 0, "회사 안 행사일 뿐 실적과는 상관이 없다."]]};
+ for(const k in M)M[k].forEach(x=>{NEWS[k].push(x.slice(0,4));EXPL[k].push(x[4])})})();
 
 /* 우리반 증권거래소 — 칠판·패드 연결 규칙 (앱스 스크립트와 시험용 가짜 서버가 같이 씀)
    칠판(교사 화면)이 게임의 주인이다. 서버는 칠판 상태를 패드에 나눠 주고, 패드 주문을 칠판에 넘겨 줄 뿐이다. */
@@ -3199,13 +3294,13 @@ const CONF=window.STOCK_CONFIG||{};
 const QS=new URLSearchParams(location.search);
 function apiUrl(){return (QS.get("api")||CONF.api||localStorage.getItem("classStock.api")||"").trim()}
 async function call(o,url){const r=await fetch(url||apiUrl(),{method:"POST",body:JSON.stringify(o),headers:{"Content-Type":"text/plain;charset=utf-8"}});return r.json()}
-const NET={timer:null,busy:false,pushedV:-1,dirty:{},seen:{},bound:{},sNow:0,off:null,ok:false,fail:0,lastOk:0};
+const NET={dn:0,timer:null,busy:false,pushedV:-1,dirty:{},seen:{},bound:{},sNow:0,off:null,ok:false,fail:0,lastOk:0};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function padOn(){return !!(S&&S.srv&&apiUrl())}
 function rid(n){const a="abcdefghijkmnpqrstuvwxyz23456789";let s="";const r=crypto.getRandomValues(new Uint8Array(n));for(const x of r)s+=a[x%a.length];return s}
 async function openServer(){
  for(let i=0;i<5;i++){const code=String(1000+Math.floor(Math.random()*9000)),key=rid(20);
-  try{const r=await call({a:"open",code,key});if(r.ok){S.srv={code,key};save();NET.pushedV=-1;S.notes.forEach(n=>NET.dirty[n.team]=1);startNet();return true}if(r.err!=="taken")throw new Error(r.err)}
+  try{const r=await call({a:"open",code,key});if(r.ok){S.srv={code,key};save();NET.pushedV=-1;S.notes.forEach(n=>NET.dirty[n.team]=++NET.dn);startNet();return true}if(r.err!=="taken")throw new Error(r.err)}
   catch(e){toast("패드 연결 실패: 서버 주소를 확인하세요");console.warn(e);return false}}
  return false}
 function pubState(){return {v:S.v,cls:S.cfg.cls,round:S.round,rounds:S.cfg.rounds,phase:S.phase,roll:S.roll?1:0,tEnd:S.phase==="trade"?S.tEnd:0,sec:S.cfg.sec,y:scnY(S.round),bNow:Date.now(),m:mult(),
@@ -3217,10 +3312,10 @@ function startNet(){clearInterval(NET.timer);if(!padOn())return;NET.timer=setInt
 async function netTick(){if(NET.busy||!padOn())return;NET.busy=true;
  try{const q={a:"push",code:S.srv.code,key:S.srv.key,nTeams:S.teams.length};
   if(NET.pushedV!==S.v)q.st=pubState();
-  const dt=Object.keys(NET.dirty);if(dt.length){q.priv={};dt.forEach(t=>q.priv[t]=(S.notes||[]).filter(n=>n.team==t&&!n.paper).map(n=>({r:n.r,lv:n.lv,s:n.s,text:n.text})))}
+  const dt=Object.keys(NET.dirty),dsn={...NET.dirty};if(dt.length){q.priv={};dt.forEach(t=>q.priv[t]=(S.notes||[]).filter(n=>n.team==t&&!n.paper).map(n=>({r:n.r,lv:n.lv,s:n.s,text:n.text})))}
   const v=S.v,t0=Date.now(),r=await call(q),t1=Date.now();
   if(r.ok){const off=r.now-(t0+t1)/2;NET.off=NET.off==null?off:Math.round(NET.off*.7+off*.3);
-   const bs=JSON.stringify(r.bound||{});if(bs!==JSON.stringify(NET.bound)){NET.bound=r.bound||{};S.v++;if(ui.modal==="qr")rerender()}if(q.st)NET.pushedV=v;dt.forEach(t=>delete NET.dirty[t]);NET.seen=r.seen||{};NET.sNow=r.now;NET.ok=true;NET.fail=0;NET.lastOk=Date.now();
+   const bs=JSON.stringify(r.bound||{});if(bs!==JSON.stringify(NET.bound)){NET.bound=r.bound||{};S.v++;if(ui.modal==="qr")rerender()}if(q.st)NET.pushedV=v;dt.forEach(t=>{if(NET.dirty[t]===dsn[t])delete NET.dirty[t]});NET.seen=r.seen||{};NET.sNow=r.now;NET.ok=true;NET.fail=0;NET.lastOk=Date.now();
    if(r.inbox&&r.inbox.length)inbox(r.inbox);else dotUpd()}
   else if(r.err==="key"||r.err==="nogame"){NET.ok=false;toast("패드 연결이 끊겼어요. 'QR'에서 다시 연결하세요");S.srv=null;save();clearInterval(NET.timer)}
  }catch(e){NET.fail++;NET.ok=false;dotUpd()}finally{NET.busy=false}}
@@ -3252,7 +3347,7 @@ function inbox(items){let changed=false;
    const why=hintWhy(it.team,sid,lv);if(why){addRes(it.team,it.id,0,why);continue}
    S.hreq=S.hreq||[];S.hreq.push({id:it.id,team:it.team,s:sid,lv,r:S.round,st:"wait"});
    addRes(it.team,it.id,1,`${stockOf(sid).name} ${lv}단계 힌트를 요청했어요. 선생님 수락을 기다려요`);
-   toast(`💡 ${t.name}: ${stockOf(sid).name} ${lv}단계 힌트 요청`)}
+   toast(`💡 ${t.name}: 힌트 요청`)}
   else if(it.k==="order"){
    const s=stockOf(it.s);if(!s){addRes(it.team,it.id,0,"없는 회사예요");continue}
    const why=orderLate(it);if(why){addRes(it.team,it.id,0,why);continue}
@@ -3374,11 +3469,11 @@ function makePlan(){cfg.plan={R:cfg.rounds,scn:makeScn(cfg.rounds,cfg.stocks,cfg
 function printNotes(remake){hintCfg(cfg);if(remake||!planOk(cfg))makePlan();const c=cfg,R=c.rounds,scn=c.plan.scn,y0=c.y0||2027;
  const st=c.stocks.map(s=>({...s,name:s.name.trim()||"회사"}));
  const mOf=r=>c.dbl!==false&&r===R?2:1;
- const cardH=(r,s,lv)=>`<div class="pc"><div class="pct">💡 힌트 <b>${y0+r-1}년</b> · ${esc(s.ic+" "+s.name)} · ${lv}단계 (${c.hint[lv-1]}점)</div><div class="pcx">${esc(hintText(scn,s,r,lv,mOf(r)))}</div><div class="pcf">✂ 보고 나면 돌려주세요</div></div>`;
+ const cardH=(r,s,lv)=>`<div class="pc"><div class="pct">💡 힌트 <b>${y0+r-1}년</b> · ${esc(s.ic+" "+s.name)} · ${lv}단계 (${c.hint[lv-1]}점)</div>${(()=>{const t=hintText(scn,s,r,lv,mOf(r));return `<div class="pcx${t.length>110?" xs":t.length>45?" sm":""}">${esc(t)}</div>`})()}<div class="pcf">✂ 보고 나면 돌려주세요</div></div>`;
  const cards=[];for(let r=1;r<=R;r++)st.forEach(s=>{cards.push(cardH(r,s,1));cards.push(cardH(r,s,2))});
  const pages=[];for(let i=0;i<cards.length;i+=8)pages.push(`<div class="pp2">${cards.slice(i,i+8).join("")}</div>`);
- const cell=(s,r)=>{const x=yrOf(scn,s.id,r),p=x.e;return `<td><b class="${p>0?"u":p<0?"d":""}">${p>0?"+":""}${p}%</b> <small>${won(x.p0)}→${won(x.p1)}</small>${x.tw?" 반전":""}${x.big?" 대박":""}<br><small>${esc(newsText(x))}</small></td>`};
- const sheet=`<div class="pp2 sheetp"><h1>🔒 선생님 정답표 · ${esc(c.cls)} 증권거래소</h1><p>이 흐름대로 해마다 주가가 바뀌어요. 학생에게 보이지 않게 보관하세요. (만든 시각 ${new Date(c.plan.at).toLocaleString("ko-KR")})</p>
+ const cell=(s,r)=>{const x=yrOf(scn,s.id,r),p=x.e;return `<td><b class="${p>0?"u":p<0?"d":""}">${p>0?"+":""}${p}%</b> <small>${won(x.p0)}→${won(x.p1)}</small>${pubNews(scn,r).includes(s.id)?" 📰기사":""}${x.tw?" 반전":""}${x.big?" 대박":""}<br><small>${esc(newsText(x))}</small></td>`};
+ const sheet=`<div class="pp2 sheetp"><h1>🔒 선생님 정답표 · ${esc(c.cls)} 증권거래소</h1><p>이 흐름대로 해마다 주가가 바뀌어요. 학생에게 보이지 않게 보관하세요.${c.ev!==false?" <b>※ 돌발 이벤트가 켜져 있어요. 이벤트가 나온 해에는 실제 결산 가격이 이 표와 달라질 수 있어요. 이 표와 힌트 카드는 이벤트 적용 전 기본 흐름이에요.</b>":""} (만든 시각 ${new Date(c.plan.at).toLocaleString("ko-KR")})</p>
   <table><tr><th>해</th>${st.map(s=>`<th>${esc(s.ic+" "+s.name)}</th>`).join("")}</tr>
   ${Array.from({length:R},(_,i)=>i+1).map(r=>`<tr><td>${y0+r-1}${mOf(r)>1?" 🔥":""}</td>${st.map(s=>cell(s,r)).join("")}</tr>`).join("")}</table>
   <p>카드는 해마다 회사별 1단계·2단계 한 장씩이에요. 모둠이 보고 나면 돌려받아 다른 모둠에게 다시 쓸 수 있어요. 준 다음에는 칠판 '💡 힌트 주기'로 기록하면 포인트가 빠져요.</p></div>`;
@@ -3403,6 +3498,7 @@ async function pull(){if(P.busy)return;P.busy=true;
   if(r.err==="nogame"){P.st=null;P.gone=1;padRender();return}
   if(r.ok){P.fail=0;P.sNow=r.now;let ch=false;
    if(r.st){P.st=r.st;P.v=r.st.v;ch=true}
+   if(r.st&&P.team>=0){const rs=(r.st.res||{})[P.team]||[];if(!P.rs)P.rs=new Set(rs.map(x=>x.id));else for(const x of rs)if(!P.rs.has(x.id)){P.rs.add(x.id);ptoast(x.msg,x.ok)}}
    if(r.taken&&P.team>=0){P.takenMsg=`${P.st.teams[P.team]?P.st.teams[P.team].name:"그 모둠"}은 다른 패드가 이미 쓰고 있어요. 우리 모둠이 맞다면 선생님께 '풀기'를 부탁하세요.`;P.team=-1;localStorage.removeItem("classStock.pad."+P.code);ch=true}
    if(r.notes&&JSON.stringify(r.notes)!==JSON.stringify(P.notes)){if(r.notes.length>P.notes.length&&P.team>=0)P.flash=1;P.notes=r.notes;ch=true}
    if(P.st&&P.team>=P.st.teams.length){P.team=-1;ch=true}
@@ -3411,7 +3507,7 @@ async function pull(){if(P.busy)return;P.busy=true;
 function pLeft(){const s=P.st;if(!s||!s.tEnd)return null;const sNowEst=P.sNow+(Date.now()-P.rx);return Math.round((s.tEnd-(s.bNow+(sNowEst-s.sAt)))/1000)}
 function padClock(){const el=$("#ptimer");if(el){const l=pLeft();if(l==null)el.textContent="";else{if(l<=0&&!P.zeroed&&P.st&&P.st.phase==="trade"){P.zeroed=true;padRender();return}const a=Math.max(0,l);el.textContent=String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0");el.classList.toggle("over",l<=0)}}
  const n=$("#pnet");if(n)n.classList.toggle("bad",P.fail>2)}
-function pick(i){if(!confirm(`${jo(P.st.teams[i].name,"이","가")} 맞나요? 한 번 고르면 바꿀 수 없어요.`))return;P.takenMsg="";P.team=i;localStorage.setItem("classStock.pad."+P.code,i);P.v=null;padRender();pull()}
+function pick(i){if(!confirm(`${jo(P.st.teams[i].name,"이","가")} 맞나요? 한 번 고르면 바꿀 수 없어요.`))return;P.takenMsg="";P.team=i;P.rs=null;localStorage.setItem("classStock.pad."+P.code,i);P.v=null;padRender();pull()}
 function pTotal(t,s){return t.cash+Object.entries(t.hold||{}).reduce((a,[id,q])=>a+q*(s.stocks.find(x=>x.id===id)||{p:0}).p,0)}
 function padRender(){const a=document.activeElement,keep={prin:($("#prin")||{}).value,focus:a&&a.id};padDraw();
  const r=$("#prin");if(r&&keep.prin)r.value=keep.prin;if(keep.focus&&$("#"+keep.focus)){const el=$("#"+keep.focus);el.focus();if(el.value!=null&&el.type!=="number")try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}
@@ -3434,7 +3530,7 @@ function padDraw(){const d=$("#pad"),s=P.st;
  <div class="pwrap">
  <div class="pcard wallet"><div><small>현금</small><b class="num">${won(me.cash)}</b></div><div><small>총자산</small><b class="num">${won(tot)}</b>${me.yy!=null?`<em class="yy num ${me.yy>0?"u":me.yy<0?"d":"z"}">${me.yy>0?"▲":me.yy<0?"▼":"–"}${Math.abs(me.yy).toFixed(2)}%</em>`:""}</div><div><small>순위</small><b class="num">${rank}<span>/${s.teams.length}</span></b></div><div><small>포인트</small><b class="num">⭐${me.pt||0}</b></div></div>
  ${s.phase==="end"?`<div class="pcard big">최종 ${rank}위! 칠판에서 결과를 보세요 🏁</div>`:""}
- ${notesNow.length||P.notes.length?`<div class="pcard notes${P.flash?" flash":""}"><h3>💡 우리 힌트</h3>${P.notes.slice().reverse().map((n,i)=>{const k=P.notes.length-1-i,op=P.open[k];return `<button class="pnote${n.r===s.round?" now":""}" onpointerdown="this.classList.add('show')" onpointerup="this.classList.remove('show')" onpointerleave="this.classList.remove('show')" onpointercancel="this.classList.remove('show')" oncontextmenu="return false"><span class="tag">${n.r}라운드 · ${esc(((s.stocks.find(x=>x.id===n.s)||{}).name)||"")} ${n.lv}단계</span><b class="sec">${esc(n.text)}</b><b class="hid">👆 누르고 있으면 보여요</b></button>`}).join("")}<p class="tip">다른 모둠이 못 보게 가리고 보세요.</p></div>`:""}
+ ${notesNow.length||P.notes.length?`<div class="pcard notes${P.flash?" flash":""}"><h3>💡 우리 힌트</h3>${P.notes.slice().reverse().map((n,i)=>{const k=P.notes.length-1-i,op=P.open[k];return `<button class="pnote${n.r===s.round?" now":""}" onpointerdown="this.classList.add('show')" onpointerup="this.classList.remove('show')" onpointerleave="this.classList.remove('show')" onpointercancel="this.classList.remove('show')" oncontextmenu="return false"><span class="tag">${n.r}라운드 · ${esc(((s.stocks.find(x=>x.id===n.s)||{}).name)||"")} ${n.lv}단계</span><b class="sec">${(()=>{const i=n.text.indexOf("” ");return i<0?esc(n.text):esc(n.text.slice(0,i+1))+`<small class="ex">${esc(n.text.slice(i+2))}</small>`})()}</b><b class="hid">👆 누르고 있으면 보여요</b></button>`}).join("")}<p class="tip">다른 모둠이 못 보게 가리고 보세요.</p></div>`:""}
  ${hintShop(s,me)}
  <div class="pcard"><h3>주문 ${can?"":`<span class="lock">${s.phase==="news"?"거래 시작을 기다리는 중":"거래 시간이 끝났어요"}</span>`}</h3><p class="tip">결산 표와 흐름 그래프는 칠판에 있어요. 고개를 들어 확인하세요!</p>
   <div class="plist2">${s.stocks.map(x=>`<button class="prow${P.sel===x.id?" on":""}" onclick="P.sel='${x.id}';P.qty=1;padRender()"><span class="ic">${esc(x.ic)}</span><span class="pn">${esc(x.name)}</span><span class="num pp">${won(x.p)}</span><span class="ph2">${me.hold[x.id]?me.hold[x.id]+"주":"·"}</span></button>`).join("")}</div>
@@ -3442,7 +3538,7 @@ function padDraw(){const d=$("#pad"),s=P.st;
    <div class="oq2"><button class="btn ghost" onclick="P.qty=Math.max(1,Math.floor(${me.cash}/${st.p}));padRender()">살 수 있는 만큼 (${Math.floor(me.cash/st.p)})</button><button class="btn ghost" onclick="P.qty=Math.max(1,${have});padRender()">가진 만큼 (${have})</button></div>
    <div class="osum" id="osum"></div>
    <div class="oacts"><button class="btn buy" onclick="order(1)" ${can?"":"disabled"}>사기</button><button class="btn sell" onclick="order(-1)" ${can?"":"disabled"}>팔기</button></div></div>`:`<p class="tip" style="text-align:center;margin-top:10px">회사를 누르면 주문할 수 있어요</p>`}
-  ${P.pend.length||res.length?`<div class="pres">${P.pend.map(p=>`<div class="wait">⏳ ${esc(p.label)} · 보내는 중</div>`).join("")}${res.slice().reverse().slice(0,5).map(r=>`<div class="${r.ok?"ok":"err"}">${r.ok?"✓":"✕"} ${esc(r.msg)}</div>`).join("")}</div>`:""}
+  ${P.pend.length||res.length?`<div class="pres">${P.pend.map(p=>`<div class="wait">⏳ ${esc(p.label)} · ${p.sent?"칠판 처리 기다리는 중":p.tries>1?"다시 보내는 중":"보내는 중"}</div>`).join("")}${res.slice().reverse().slice(0,5).map(r=>`<div class="${r.ok?"ok":"err"}">${r.ok?"✓":"✕"} ${esc(r.msg)}</div>`).join("")}</div>`:""}
  </div>
  ${s.rumOff?"":`<div class="pcard"><h3>📢 소문 올리기 <span class="lock">라운드마다 1개 · 진짜든 가짜든</span></h3>
   ${rumUsed?`<p class="tip">이번 라운드 소문은 이미 올렸어요. 칠판 게시판을 보세요.</p>`:s.phase==="roll"||s.phase==="end"?`<p class="tip">다음 라운드에 올릴 수 있어요.</p>`:
@@ -3455,22 +3551,30 @@ function osum(){const el=$("#osum");if(!el||!P.st)return;const x=P.st.stocks.fin
 async function order(dir){const s=P.st,x=s.stocks.find(x=>x.id===P.sel),me=s.teams[P.team];if(!x)return;const q=P.qty;
  if(dir>0&&x.p*q>me.cash){alert(`현금이 모자라요. 최대 ${Math.floor(me.cash/x.p)}주까지 살 수 있어요.`);return}
  if(dir<0&&q>(me.hold[x.id]||0)){alert(`가진 주식이 ${me.hold[x.id]||0}주뿐이에요.`);return}
- const id=P.dev.slice(0,5)+Date.now().toString(36);P.pend.push({id,at:Date.now(),label:`${x.name} ${q}주 ${dir>0?"매수":"매도"}`});P.sel=null;padRender();
- try{const r=await call({a:"order",code:P.code,team:P.team,dev:P.dev,id,s:x.id,q:dir*q,round:s.round});if(r.err==="taken"){P.v=null;pull()}if(!r.ok)throw 0}catch(e){P.pend=P.pend.filter(p=>p.id!==id);alert("주문을 보내지 못했어요. 다시 눌러 주세요.");padRender()}}
+ const id=P.dev.slice(0,5)+Date.now().toString(36);P.sel=null;psend({a:"order",code:P.code,team:P.team,dev:P.dev,id,s:x.id,q:dir*q,round:s.round},`${x.name} ${q}주 ${dir>0?"매수":"매도"}`)}
 async function prumor(){const el=$("#prin");const v=(el&&el.value||"").trim();if(!v)return;if(badWord(v)){alert("올릴 수 없는 말이 들어 있어요. 다시 써 주세요.");return}el.disabled=true;
- const id=P.dev.slice(0,5)+"r"+Date.now().toString(36);P.pend.push({id,at:Date.now(),label:"소문 올리기"});
- try{const r=await call({a:"rumor",code:P.code,team:P.team,dev:P.dev,id,text:v,round:P.st.round});if(!r.ok)throw 0}catch(e){P.pend=P.pend.filter(p=>p.id!==id);alert("소문을 보내지 못했어요.")}padRender()}
+ const id=P.dev.slice(0,5)+"r"+Date.now().toString(36);await psend({a:"rumor",code:P.code,team:P.team,dev:P.dev,id,text:v,round:P.st.round},"소문 올리기");padRender()}
 /* 힌트 요청: 포인트로, 라운드마다 최대 hmax개, 선생님이 칠판에서 수락 */
 function hintShop(s,me){if(!s.hint||s.phase==="end")return "";const mx=s.hmax||2,wait=(s.hq&&s.hq[P.team])||[];
  const got=P.notes.filter(n=>n.r===s.round),used=got.length+wait.length+P.pend.filter(p=>p.h).length,open=s.phase==="news"||s.phase==="trade"&&(pLeft()==null||pLeft()>0);
  const st=(id,lv)=>got.some(n=>n.s===id&&n.lv===lv)?"got":wait.some(w=>w[0]===id&&w[1]===lv)||P.pend.some(p=>p.h===id+lv)?"wait":"";
  return `<div class="pcard hshop"><h3>💡 힌트 요청 <span class="lock">이번 라운드 ${used}/${mx}개 · 선생님이 수락하면 와요</span></h3>
  <div class="hrows">${s.stocks.map(x=>`<div class="hrow"><span class="ic">${esc(x.ic)}</span><span class="pn">${esc(x.name)}</span>${[1,2].map(lv=>{const k=st(x.id,lv),c=s.hint[lv-1];return `<button class="btn${k?" "+k:""}" onclick="hreq('${x.id}',${lv})" ${k||!open||used>=mx||(me.pt||0)<c?"disabled":""}>${k==="got"?"✓ 받음":k==="wait"?"⏳ 대기":`${lv}단계 · ${c}점`}</button>`}).join("")}</div>`).join("")}</div>
- <p class="tip">1단계 = 올해 생길 일(소식), 2단계 = 소식 + 오를지 내릴지. ${open?"":"지금은 요청할 수 없어요."}</p></div>`}
+ <p class="tip">1단계 = 올해 생길 일(소식), 2단계 = 소식 + 해설(왜 그런지, 잘 읽으면 방향이 보여요). ${open?"":"지금은 요청할 수 없어요."}</p></div>`}
 async function hreq(sid,lv){const s=P.st,x=s.stocks.find(x=>x.id===sid);if(!x)return;
  if(!confirm(`${x.name} ${lv}단계 힌트를 ${s.hint[lv-1]}점에 요청할까요?`))return;
- const id=P.dev.slice(0,5)+"h"+Date.now().toString(36);P.pend.push({id,at:Date.now(),label:`${x.name} ${lv}단계 힌트 요청`,h:sid+lv});padRender();
- try{const r=await call({a:"order",code:P.code,team:P.team,dev:P.dev,id,s:"#"+sid,q:lv,round:s.round});if(r.err==="taken"){P.v=null;pull()}if(!r.ok)throw 0}catch(e){P.pend=P.pend.filter(p=>p.id!==id);alert("요청을 보내지 못했어요. 다시 눌러 주세요.");padRender()}}
+ const id=P.dev.slice(0,5)+"h"+Date.now().toString(36);psend({a:"order",code:P.code,team:P.team,dev:P.dev,id,s:"#"+sid,q:lv,round:s.round},`${x.name} ${lv}단계 힌트 요청`,sid+lv)}
+/* 보내기: 응답을 못 받으면 같은 번호(id)로 몇 번 더 보낸다. 칠판은 같은 번호를 한 번만 처리하므로 두 번 체결되지 않는다 */
+async function psend(b,label,h){const it={id:b.id,at:Date.now(),last:Date.now(),tries:1,label,h,b};P.pend.push(it);padRender();await ptry(it,true)}
+async function ptry(it,first){it.busy=1;it.last=Date.now();
+ try{const r=await call(it.b);if(r.err==="taken"){P.pend=P.pend.filter(p=>p!==it);P.v=null;pull();alert("이 패드는 그 모둠으로 연결돼 있지 않아요. 선생님께 말해 주세요.");return}if(!r.ok)throw 0;it.sent=1}
+ catch(e){if(first)toast2("연결이 불안정해요. 자동으로 다시 보내는 중…")}finally{it.busy=0;padRender()}}
+function pretry(){const now=Date.now();for(const it of P.pend){if(it.busy||!it.b)continue;
+  if(now-it.last>(it.sent?8000:4000)&&it.tries<5){it.tries++;ptry(it)}}}
+setInterval(()=>{if(P.team>=0&&P.pend&&P.pend.length)pretry()},1000);
+// 주문 결과를 잠깐 띄웠다 사라지게(학생 의견)
+function ptoast(m,ok){let w=$("#ptw");if(!w){w=document.createElement("div");w.id="ptw";document.body.appendChild(w)}const d=document.createElement("div");d.className="ptoast "+(ok?"ok":"no");d.textContent=(ok?"✅ ":"⚠️ ")+m;w.appendChild(d);setTimeout(()=>d.classList.add("out"),2600);setTimeout(()=>d.remove(),3000)}
+function toast2(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
 
 if(QS.get("join"))padMain();
 else{load();if(S)S.draining=false;fit();
